@@ -1,6 +1,6 @@
 <!--- Provide a descriptive title that describes what was changed in this PR. --->
 
-<!--- CONTRIBUTING.md : https://github.com/rh-hideout/pokeemerald-expansion/blob/master/CONTRIBUTING.md --->
+<!--- CONTRIBUTING.md : https://github.com/plappp/pokeemerald-fufufu/blob/main/CONTRIBUTING.md --->
 
 <!--- Before submitting, ensure the following:--->
 
@@ -11,10 +11,6 @@
 <!--- Code follows the style guide. --->
 <!--- No merge conflicts with the target branch. --->
 <!--- If any of the above are not true, submit the PR as a draft. --->
-
-<!-- ⚠️ WARNING ⚠️ -->
-<!-- All contributions must not be generated or assisted by a large language model (AI). --->
-<!-- You can learn more about our AI policy by reading CONTRIBUTING.md, linked above. --->
 
 ## Description
 <!-- Detail the changes made, why they were made, and any important context. -->

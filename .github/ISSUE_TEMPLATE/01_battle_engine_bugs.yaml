@@ -7,14 +7,6 @@ body:
       value: |
         Please fill in all fields with as many details as possible.
         Once your bug is posted, make sure you and your collaborators are added to `CREDITS.md` by [tagging the bot on GitHub](https://github.com/rh-hideout/pokeemerald-expansion/wiki/CREDITS.md-Frequently-Asked-Questions). EVERY contribution matters, even reporting bugs!
-  - type: markdown
-    attributes:
-      value: |
-        ## Large Language Model (AI) Policy
-        All contributions must not be generated or assisted by a large language model (AI). 
-        Your code and text must be made by a human, not a large langage model (LLM). LLM-generated assets (graphics, music, etc.) are also not permitted.
-        If a maintainer believes something was written with LLM assistance, it will be closed.
-        For more information, please read [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
   - type: textarea
     id: description
     attributes:
@@ -52,8 +44,7 @@ body:
       description: What version of pokeemerald-expansion are you using?
       options:
         - 1.17.2 (Latest release)
-        - master (default, unreleased bugfixes)
-        - upcoming (Edge)
+        - main (downloaded from GitHub)
         - 1.17.1
         - 1.17.0
         - 1.16.4
@@ -65,10 +56,10 @@ body:
     validations:
       required: true
   - type: input
-    id: upcomingversion
+    id: mainversion
     attributes:
-      label: Upcoming/master Version
-      description: If you're using the `upcoming` or `master` branches directly, please use the following command to give us the commit hash that you are on. `git log --merges RHH/upcoming -1 --format=%H` Replace `upcoming` with `master` if you're using `master`.
+      label: main Version
+      description: If you're using the `main` branch directly, please give us the commit hash you are on. `git log -1 main --format=%H`
     validations:
       required: false
   - type: input

@@ -4,36 +4,31 @@ First off, thanks for helping improve `pokeemerald-expansion`! ❤️
 
 All contributions are encouraged and valued. Please make sure to read the relevant section before making your contribution! It will make it a lot easier for you and the maintainers. We're excited to see your contributions. 🎉
 
-## Large Language Models (AI) Policy
-- All contributions must not be generated or assisted by a large language model (AI). 
-- Your code and text must be made by a human, not a large langage model (LLM). LLM-generated assets (graphics, music, etc.) are also not permitted.
-- If a maintainer believes something was written with LLM assistance, it will be closed.
-- All communication to reviewers (PR descriptions, review responses) must be written by the contributor, not an LLM.
-- Repeat violators of this policy will be banned.
-
-> What constitutes LLM-assistance?
-- Banned "LLM-assistance" entails using the LLM to write your text and code, or to create assets such as music or graphics.
-- Using an LLM in other ways related to your submission is not encouraged. As this is undetectable, we are asking contributors to be honest. If you do not believe the work involved in the contribution was overwhelmingly performed by humans, do not open a PR.
-- We actively encourage members of the community to learn how they can. While we do not recommend using an LLM to do so, learning is learning, and we have no intention of preventing your contributions.
+## Artificial Intelligence (AI) Policy
+- AI-assisted contributions are welcome. Use whatever tools help you write code, text, or assets.
+- You are responsible for what you submit. It must build, pass `make check`, follow the [style guide](docs/STYLEGUIDE.md), and follow the rest of this document, just like any other contribution.
+- You must understand your change well enough to explain it. If a reviewer asks how something works, answer for it yourself; changes nobody can explain have to be reworked before they are merged.
+- AI-assisted text and assets are held to the same standard as code: they must be yours to contribute, and they must fit the project's licences and credits.
+- You do not need to disclose which tools you used.
 
 ## Bug Reports
 
-We use [GitHub](https://github.com/rh-hideout/pokeemerald-expansion/issues?q=sort%3Aupdated-desc+is%3Aissue+is%3Aopen+label%3Abug) issues to track bugs.
+We use [GitHub](https://github.com/plappp/pokeemerald-fufufu/issues?q=sort%3Aupdated-desc+is%3Aissue+is%3Aopen+label%3Abug) issues to track bugs.
 
 ### What should I do before making a bug report?
 
-- Does your bug occur on the latest unmodified (clean) version of the [`upcoming`](https://github.com/rh-hideout/pokeemerald-expansion/tree/upcoming) or [`master`](https://github.com/rh-hideout/pokeemerald-expansion/tree/master) branch? If not, please do not submit a report - the issue is most likely one introduced by your game.
-- Has somebody else already found this issue? This is best done by searching the [bug tracker](https://github.com/rh-hideout/pokeemerald-expansion/issues?q=label%3Abug) to see if anybody else reported it. If there is already an issue, replying to the exsting issue with more information can help solve the problem.
+- Does your bug occur on the latest unmodified (clean) version of the [`main`](https://github.com/plappp/pokeemerald-fufufu/tree/main) branch? If not, please do not submit a report - the issue is most likely one introduced by your game.
+- Has somebody else already found this issue? This is best done by searching the [bug tracker](https://github.com/plappp/pokeemerald-fufufu/issues?q=label%3Abug) to see if anybody else reported it. If there is already an issue, replying to the exsting issue with more information can help solve the problem.
 
 ### How do I submit a bug report?
 
-If you run into an issue with the project, open an [issue](https://github.com/rh-hideout/pokeemerald-expansion/issues/new).
+If you run into an issue with the project, open an [issue](https://github.com/plappp/pokeemerald-fufufu/issues/new).
 
 The best bug reports have enough information that we won't have to contact you for more information. We welcome all efforts to improve pokeemerald-expansion, but would be very grateful if you completed as much of the checklist as possible in your bug report. This will help other contributiors fix your issue.
 
 ### What happens after I submit a bug report?
 
-- A maintainer will [label](https://github.com/rh-hideout/pokeemerald-expansion/labels) the bug report.
+- A maintainer will [label](https://github.com/plappp/pokeemerald-fufufu/labels) the bug report.
 - A maintainer will try to reproduce the bug with your provided steps.
     - If there are no reproduction steps or no obvious way to reproduce the issue, somebody will ask you for those steps. Until the bug can be reproduced, the bug will retain the `bug:unconfirmed` label. Unconfirmed bugs are less likely to get fixed.
 - If the team is able to reproduce the bug, it will be labeled `bug:confirmed`, and the bug will be left to be [fixed by someone](#Pull-Requests).
@@ -43,7 +38,7 @@ The best bug reports have enough information that we won't have to contact you f
 
 This section guides you through submitting a feature request for pokeemerald-expansion, **including completely new features and minor improvements to existing functionality**. Following these guidelines will help maintainers and the community to understand your suggestion and find related suggestions.
 
-- We use [GitHub](https://github.com/rh-hideout/pokeemerald-expansion/issues?q=sort%3Aupdated-desc+is%3Aissue+is%3Aopen+label%3Afeature-request) issues to track feature requests.
+- We use [GitHub](https://github.com/plappp/pokeemerald-fufufu/issues?q=sort%3Aupdated-desc+is%3Aissue+is%3Aopen+label%3Afeature-request) issues to track feature requests.
 
 ### What should I do before making a feature request?
 
@@ -52,15 +47,15 @@ This section guides you through submitting a feature request for pokeemerald-exp
 ### What should I do before making a feature request?
 
 - Read the [documentation](https://rh-hideout.github.io/pokeemerald-expansion/) to find out if the functionality is already covered, maybe by an individual configuration.
-- Perform a [search](https://github.com/rh-hideout/pokeemerald-expansion/issues) to see if the feature has already been requested. If it has, add a comment to the existing issue instead of opening a new one.
+- Perform a [search](https://github.com/plappp/pokeemerald-fufufu/issues) to see if the feature has already been requested. If it has, add a comment to the existing issue instead of opening a new one.
 
 ### How do I submit a feature request?
 
-To request a feature to be added to the project, open a [feature request](https://github.com/rh-hideout/pokeemerald-expansion/issues/new).
+To request a feature to be added to the project, open a [feature request](https://github.com/plappp/pokeemerald-fufufu/issues/new).
 
 ### What happens after I submit a feature request?
 
-- A maintainer will [label](https://github.com/rh-hideout/pokeemerald-expansion/labels) the issue.
+- A maintainer will [label](https://github.com/plappp/pokeemerald-fufufu/labels) the issue.
 - If the feature request is out of [scope](docs/team_procedures/scope.md), it will be closed.
 - if the request is in scope, any other contributor can volunteer to [fufill it via a pull request](#Pull-Requests). When the request is filled, the request will be closed.
 
@@ -73,11 +68,7 @@ If you have read all of this and still need help, feel free to start a thread in
 - If you're new to git and GitHub, [Team Aqua's Asset Repo](https://github.com/Pawkkie/Team-Aquas-Asset-Repo/) has a [guide on forking and cloning the repository](https://github.com/Pawkkie/Team-Aquas-Asset-Repo/wiki/The-Basics-of-GitHub). Make sure you have a [local copy](INSTALL.md) of `pokeemerald-expansion`.
 - Make sure your contribution is in [scope](docs/team_procedures/scope.md) - if it is not clear if something is in scope, you can start a discussion thread in the [#pr-discussions](https://discord.com/channels/419213663107416084/1102784418369785948) channel of the [the RHH Discord Server!](https://discord.gg/6CzjAG6GZk).
 - Choose a branch to contribute your PR to:
-    - **`master`**: If your PR contains meets any of the following criteria, it should go to `master`:
-      - Fixes for bugs that are currently present in the `master` branch
-      - PR is only documentation updates / changes
-      - PR is only tests
-    - **`upcoming`**: All other pull requests go to `upcoming`.
+    - **`main`**: All pull requests go to `main`, whether they fix bugs, update documentation or tests, or add new features.
 - Create a new branch from the most recent version of the branch you've chosen.
 - If your contribution introduces, removes, or changes a lot of existing code, we reccomend getting a maintainer to agree to review it before you start on the work! We have a table that lists all [current maintainers and their areas of expertise](#maintainers).
 
@@ -86,10 +77,10 @@ If you have read all of this and still need help, feel free to start a thread in
 #### 1. Get a working local copy
 If you haven't already, follow [INSTALL.md](INSTALL.md) to get a working local copy of `pokeemerald-expansion`.
 
-#### 2. Set RHH as a remote
-This will designate the main `pokeemerald-expansion` repository as a remote.
+#### 2. Set the project as a remote
+This will designate the main `pokeemerald-fufufu` repository as a remote.
 ```bash
-git remote add RHH https://github.com/rh-hideout/pokeemerald-expansion # You can replace RHH with anything you want. This tutorial assumes you used RHH.
+git remote add fufu https://github.com/plappp/pokeemerald-fufufu # You can replace fufu with anything you want. This tutorial assumes you used fufu.
 ```
 
 #### 3. Create a new branch
@@ -98,10 +89,10 @@ This will create a new branch and switch to it.
 git switch -c newFeature # the name newFeature can be anything you want. This tutorial assumes you used newFeature.
 ```
 
-#### 4. Copy your target branch to your new branch
-This will change your new branch to match the latest version of your chosen target branch.
+#### 4. Copy the target branch to your new branch
+This will change your new branch to match the latest version of `main`.
 ```bash
-git reset --hard upcoming # If your PR is going to target master, replace upcoming with master.
+git reset --hard fufu/main # After git fetch fufu, this is the latest main.
 ```
 
 #### 5. Implement your code
@@ -120,7 +111,7 @@ git push --set-upstream origin newFeature
 ```
 
 #### 7. Open Pull Request
-Once your work is complete and pushed to the branch on Github, you can open a [pull request from your branch](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork), targeting the branch you've chosen from `pokeemerald-expansion`. Please fill out the pull request description as completely as possible.
+Once your work is complete and pushed to the branch on Github, you can open a [pull request from your branch](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-a-pull-request-from-a-fork), targeting `main` of `pokeemerald-fufufu`. Please fill out the pull request description as completely as possible.
 
 ### What happens after I submit a pull request?
 
