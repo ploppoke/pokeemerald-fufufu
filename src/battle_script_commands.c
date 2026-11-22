@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle.h"
+#include "ai_intel.h"
 #include "battle_hold_effects.h"
 #include "battle_message.h"
 #include "battle_anim.h"
@@ -3220,6 +3221,9 @@ static void Cmd_getswitchedmondata(void)
         gBattleStruct->monToSwitchIntoId[battler] = GetArbitraryValidSwitchIn(trainer);
     }
 
+#if AI_DISTILL_INTEL
+    AiIntel_ObserveLeave(battler);
+#endif
     gBattlerPartyIndexes[battler] = gBattleStruct->monToSwitchIntoId[battler];
 
     BtlController_EmitGetMonData(battler, B_COMM_TO_CONTROLLER, REQUEST_ALL_BATTLE, 1u << gBattlerPartyIndexes[battler]);
@@ -9631,9 +9635,9 @@ void BS_TryTidyUp(void)
 void BS_TryTriggerStatusForm(void)
 {
     NATIVE_ARGS();
-    if (TryBattleFormChange(gBattlerTarget, FORM_CHANGE_STATUS, GetBattlerAbility(gBattlerTarget)))
+    if (TryBattleFormChange(gEffectBattler, FORM_CHANGE_STATUS, GetBattlerAbility(gEffectBattler)))
     {
-        gBattleScripting.battler = gBattlerTarget;
+        gBattleScripting.battler = gEffectBattler;
         BattleScriptPush(cmd->nextInstr);
         gBattlescriptCurrInstr = BattleScript_TargetFormChangeWithStringNoPopup;
         return;

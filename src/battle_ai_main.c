@@ -3,11 +3,13 @@
 #include "malloc.h"
 #include "battle.h"
 #include "battle_anim.h"
+#include "battle_ai_distill.h"
 #include "battle_ai_util.h"
 #include "battle_ai_items.h"
 #include "battle_ai_switch.h"
 #include "battle_ai_main.h"
 #include "battle_ai_record.h"
+#include "ai_intel.h"
 #include "battle_stat_change.h"
 #include "battle_controllers.h"
 #include "battle_factory.h"
@@ -55,6 +57,7 @@ static bool32 IsPinchBerryItemEffect(enum HoldEffect holdEffect);
 static bool32 DoesAbilityBenefitFromSunOrRain(enum BattlerId battler, enum Ability ability, u32 weather);
 static void AI_CompareDamagingMoves(enum BattlerId battlerAtk, enum BattlerId battlerDef);
 static u32 GetWindAbilityScore(enum BattlerId battlerAtk, enum BattlerId battlerDef, struct AiLogicData *aiData);
+void ReconsiderGimmick(enum BattlerId battlerAtk, enum BattlerId battlerDef, enum Move move);
 
 // ewram
 EWRAM_DATA const u8 *gAIScriptPtr = NULL;   // Still used in contests
@@ -413,26 +416,51 @@ void ComputeAiBattlerDecisions(enum BattlerId battler)
     // Setup battler data
     BattleAI_SetupAIData(0xF, battler);
 
-    // Determine whether AI will use predictions this turn
+    if (AiDistill_IsStudentBattler(battler)
+     && gAiThinkingStruct->aiFlags[battler] != 0
+     && !(gAiThinkingStruct->aiFlags[battler] & (AI_FLAG_SAFARI | AI_FLAG_ROAMING | AI_FLAG_FIRST_BATTLE | AI_FLAG_DYNAMIC_FUNC))
+     && gDynamicAiSwitchFunc == NULL
+     && !(gBattleTypeFlags & BATTLE_TYPE_PALACE))
+    {
+        SetAIUsingGimmick(battler, USE_GIMMICK);
+        if (gBattleStruct->gimmick.usableGimmick[battler] == GIMMICK_TERA && (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_SMART_TERA))
+            DecideTerastal(battler);
 
-    gAiLogicData->predictingSwitch = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_PREDICT_SWITCH) ? RandomPercentage(RNG_AI_PREDICT_SWITCH, PREDICT_SWITCH_CHANCE) : FALSE;
-    gAiLogicData->predictingMove = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_PREDICT_MOVE) ? RandomPercentage(RNG_AI_PREDICT_MOVE, PREDICT_MOVE_CHANCE) : FALSE;
+        AiDistill_DecideTurn(battler);
 
-    // AI's switching data
-    enum SwitchType switchType = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_RISKY) ? SWITCH_AFTER_KO : SWITCH_MID_BATTLE_OPTIONAL; // Risky AI switches aggressively even mid battle
-    gAiLogicData->mostSuitableMonId[battler] = GetMostSuitableMonToSwitchInto(battler, switchType);
+        if (gBattleStruct->gimmick.usableGimmick[battler] != GIMMICK_NONE)
+            ReconsiderGimmick(battler, gAiBattleData->chosenTarget[battler], gBattleMons[battler].moves[gAiBattleData->chosenMoveIndex[battler]]);
 
-    if (ShouldSwitch(battler))
-        gAiLogicData->shouldSwitch |= (1u << battler);
+        memset(&gProtectStructs, 0, MAX_BATTLERS_COUNT * sizeof(struct ProtectStruct));
+    #if TESTING
+        TestRunner_Battle_CheckAiMoveScores(battler);
+    #endif
+        gBattleStruct->prevTurnSpecies[battler] = gBattleMons[battler].species;
+        gAiLogicData->battlerMovesScored |= 1u << battler;
+    }
+    else
+    {
+        // Determine whether AI will use predictions this turn
+        gAiLogicData->predictingSwitch = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_PREDICT_SWITCH) ? RandomPercentage(RNG_AI_PREDICT_SWITCH, PREDICT_SWITCH_CHANCE) : FALSE;
+        gAiLogicData->predictingMove = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_PREDICT_MOVE) ? RandomPercentage(RNG_AI_PREDICT_MOVE, PREDICT_MOVE_CHANCE) : FALSE;
 
-    gBattleStruct->prevTurnSpecies[battler] = gBattleMons[battler].species;
+        // AI's switching data
+        gAiLogicData->shouldSwitch &= ~(1u << battler);
+        gBattleStruct->AI_monToSwitchIntoId[battler] = PARTY_SIZE;
+        enum SwitchType switchType = (gAiThinkingStruct->aiFlags[battler] & AI_FLAG_RISKY) ? SWITCH_AFTER_KO : SWITCH_MID_BATTLE_OPTIONAL; // Risky AI switches aggressively even mid battle
+        gAiLogicData->mostSuitableMonId[battler] = GetMostSuitableMonToSwitchInto(battler, switchType);
 
-    // AI's move scoring
-    gAiBattleData->chosenMoveIndex[battler] = BattleAI_ChooseMoveIndex(battler); // Calculate score and chose move index
-    BattlerChooseNonMoveAction();
-    ModifySwitchAfterMoveScoring(battler);
-    gAiLogicData->battlerMovesScored |= 1u << battler;
+        if (ShouldSwitch(battler))
+            gAiLogicData->shouldSwitch |= (1u << battler);
 
+        gBattleStruct->prevTurnSpecies[battler] = gBattleMons[battler].species;
+
+        // AI's move scoring
+        gAiBattleData->chosenMoveIndex[battler] = BattleAI_ChooseMoveIndex(battler); // Calculate score and chose move index
+        BattlerChooseNonMoveAction();
+        ModifySwitchAfterMoveScoring(battler);
+        gAiLogicData->battlerMovesScored |= 1u << battler;
+    }
         AIDebugTimerEnd();
 
     gAiLogicData->aiCalcInProgress = FALSE;
@@ -537,23 +565,11 @@ void AI_TrySwitchOrUseItem(enum BattlerId battler)
 
                 if (monToSwitchId < 0)
                 {
-                    enum BattlerId battler1, battler2;
-                    s32 lastId = GetAILastPartyIndex(battler); // + 1
-
-                    if (!IsDoubleBattle())
-                    {
-                        battler2 = battler1 = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-                    }
-                    else
-                    {
-                        battler1 = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
-                        battler2 = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
-                    }
-
+                    GetActiveBattlerIds(battler, &battlerIn1, &battlerIn2);
                     for (monToSwitchId = 0; monToSwitchId < lastId; monToSwitchId ++)
                     {
                         if (IsValidForBattle(&gParties[GetBattlerTrainer(battler)][monToSwitchId])
-                         && !IsPartyMonOnFieldOrChosenToSwitch(battler, monToSwitchId, battler1, battler2))
+                         && !IsPartyMonOnFieldOrChosenToSwitch(battler, monToSwitchId, battlerIn1, battlerIn2))
                             break;
                     }
                 }
@@ -617,10 +633,15 @@ static void CopyBattlerDataToAIParty(u32 bPosition, enum BattleTrainer trainer)
     aiMon->isFainted = FALSE;
     aiMon->wasSentInBattle = TRUE;
     aiMon->switchInCount++;
+    AiDistill_NoteRevealSwitchIn(battler);
 }
 
 void Ai_InitPartyStruct(void)
 {
+    AiDistill_ResetReveals();
+#if AI_DISTILL_INTEL
+    AiIntel_BattleBegin();
+#endif
     bool32 isOmniscient = (gAiThinkingStruct->aiFlags[B_POSITION_OPPONENT_LEFT] & AI_FLAG_OMNISCIENT) || (gAiThinkingStruct->aiFlags[B_POSITION_OPPONENT_RIGHT] & AI_FLAG_OMNISCIENT);
     bool32 isAbilityOmniscient = (gAiThinkingStruct->aiFlags[B_POSITION_OPPONENT_LEFT] & AI_FLAG_ABILITY_OMNISCIENCE) || (gAiThinkingStruct->aiFlags[B_POSITION_OPPONENT_RIGHT] & AI_FLAG_ABILITY_OMNISCIENCE);
     bool32 isItemOmniscient = (gAiThinkingStruct->aiFlags[B_POSITION_OPPONENT_LEFT] & AI_FLAG_ITEM_OMNISCIENCE) || (gAiThinkingStruct->aiFlags[B_POSITION_OPPONENT_RIGHT] & AI_FLAG_ITEM_OMNISCIENCE);
@@ -635,6 +656,17 @@ void Ai_InitPartyStruct(void)
     CopyBattlerDataToAIParty(B_POSITION_PLAYER_LEFT, GetTrainerFromBattlePosition(B_POSITION_PLAYER_LEFT));
     if (IsDoubleBattle())
         CopyBattlerDataToAIParty(B_POSITION_PLAYER_RIGHT, GetTrainerFromBattlePosition(B_POSITION_PLAYER_RIGHT));
+
+#if AI_DISTILL_INTEL
+    // Crony intel about the player's lead (docs/tutorials/ai_intel.md).
+    AiIntel_ApplyToBattler(B_POSITION_PLAYER_LEFT);
+    AiIntel_ObserveSendOut(B_POSITION_PLAYER_LEFT);
+    if (IsDoubleBattle())
+    {
+        AiIntel_ApplyToBattler(B_POSITION_PLAYER_RIGHT);
+        AiIntel_ObserveSendOut(B_POSITION_PLAYER_RIGHT);
+    }
+#endif
 
     // If player's partner is AI, save opponent mons
     if (gBattleTypeFlags & BATTLE_TYPE_INGAME_PARTNER)
@@ -684,6 +716,11 @@ void Ai_UpdateSwitchInData(enum BattlerId battler)
     enum BattleTrainer trainer = GetBattlerTrainer(battler);
     struct AiPartyMon *aiMon = GetRecordedPartyMonData(battler);
 
+#if AI_DISTILL_INTEL
+    // What the boss was told about this species, if it was reported.
+    AiIntel_ApplyToBattler(battler);
+#endif
+
     // See if the switched-in mon has been already in battle
     if (aiMon->wasSentInBattle)
     {
@@ -698,6 +735,7 @@ void Ai_UpdateSwitchInData(enum BattlerId battler)
         }
         aiMon->switchInCount++;
         aiMon->status = gBattleMons[battler].status1; // Copy status, because it could've been changed in battle.
+        AiDistill_NoteRevealSwitchIn(battler);
     }
     else // If not, copy the newly switched-in mon in battle and clear battle history.
     {
@@ -1117,6 +1155,17 @@ static struct ChosenAction ChooseMoveOrAction_Doubles(enum BattlerId battlerAtk)
     struct ChosenAction chosen = {0};
     chosen.target = mostViableTargetsArray[RandomUniform(RNG_AI_SCORE_TIE_DOUBLES_TARGET, 0, mostViableTargetsNo - 1)];
     chosen.moveIndex = actionOrMoveIndex[chosen.target];
+    if (gAiLogicData->moveLimitations[battlerAtk] & (1u << chosen.moveIndex))
+    {
+        for (u32 moveIndex = 0; moveIndex < MAX_MON_MOVES; moveIndex++)
+        {
+            if (!(gAiLogicData->moveLimitations[battlerAtk] & (1u << moveIndex)))
+            {
+                chosen.moveIndex = moveIndex;
+                break;
+            }
+        }
+    }
 
     return chosen;
 }

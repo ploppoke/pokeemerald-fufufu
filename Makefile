@@ -167,6 +167,25 @@ ARMCC := $(PREFIX)gcc
 PATH_ARMCC := PATH="$(PATH)" $(ARMCC)
 CC1 := $(shell $(PATH_ARMCC) --print-prog-name=cc1) -quiet
 
+# Pokefish (distilled battle AI) can be compiled into a shipping build; it is
+# gated per trainer by AI_FLAG_DISTILL_STUDENT at run time.
+ifeq ($(AI_DISTILL_STUDENT),1)
+  CPPFLAGS += -DAI_DISTILL_STUDENT=1
+endif
+
+# Crony intel: exercises the feature without editing config headers. It shares
+# save space with Trainer Hill, so this turns Trainer Hill off too. Never set
+# for a shipping build; hack authors enable the feature in include/config/intel.h.
+ifneq ($(AI_INTEL),)
+  CPPFLAGS += -DAI_INTEL_BUILD=1
+endif
+
+# Offline opening book: exercises src/battle_ai_book.c + src/data/ai_book_data.inc
+# without editing include/config/book.h.
+ifneq ($(AI_BOOK),)
+  CPPFLAGS += -DAI_BOOK_BUILD=1
+endif
+
 override CFLAGS += -mthumb -mthumb-interwork -O$(O_LEVEL) -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -Wno-pointer-to-int-cast -std=gnu17 -Werror -Wall -Wno-strict-aliasing -Wno-attribute-alias -Woverride-init -Wnonnull -Wenum-conversion
 
 ifneq ($(LTO),0)

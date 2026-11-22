@@ -1803,6 +1803,7 @@ static enum CancelerResult HandleSkyDropResult(struct BattleCalcValues *cv)
     gProtectStructs[cv->battlerAtk].chargingTurn = TRUE;
     gBattleMons[cv->battlerAtk].volatiles.multipleTurns = TRUE;
     gBattleMons[cv->battlerAtk].volatiles.skyDropTarget = cv->battlerDef + 1;
+    gBattleStruct->moveTarget[cv->battlerAtk] = cv->battlerDef;
     gBattleMons[cv->battlerAtk].volatiles.semiInvulnerable = STATE_SKY_DROP_ATTACKER;
     gBattleMons[cv->battlerDef].volatiles.semiInvulnerable = STATE_SKY_DROP_TARGET;
     if (gSideTimers[GetBattlerSide(cv->battlerDef)].followmeTimer != 0 && gSideTimers[GetBattlerSide(cv->battlerDef)].followmeTarget == cv->battlerDef)

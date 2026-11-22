@@ -3,6 +3,7 @@
 #include "constants/battle_ai.h"
 #include "battle_ai_main.h"
 #include "battle_ai_switch.h"
+#include "battle_ai_distill.h"
 #include "battle_ai_util.h"
 #include "battle_util.h"
 #include "battle_anim.h"
@@ -1553,7 +1554,10 @@ void ModifySwitchAfterMoveScoring(enum BattlerId battler)
     if (ShouldSwitchIfAllScoresBad(&switchContext))
         gAiLogicData->shouldSwitch |= (1u << battler);
     else if (ShouldStayInToUseMove(&switchContext))
+    {
         gAiLogicData->shouldSwitch &= ~(1u << battler);
+        gBattleStruct->AI_monToSwitchIntoId[battler] = PARTY_SIZE;
+    }
 }
 
 bool32 IsSwitchinValid(enum BattlerId battler)
@@ -2615,6 +2619,8 @@ u32 GetMostSuitableMonToSwitchInto(enum BattlerId battler, enum SwitchType switc
         return gBattleStruct->monToSwitchIntoId[battler];
     if (gBattleTypeFlags & BATTLE_TYPE_ARENA)
         return gBattlerPartyIndexes[battler] + 1;
+    if (AiDistill_IsStudentBattler(battler))
+        return (u32)AiDistill_MostSuitableMonToSwitchInto(battler, switchType);
 
     opposingBattler = GetActiveBattlerIds(battler, &battlerIn1, &battlerIn2);
     party = GetBattlerParty(battler);

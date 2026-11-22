@@ -1,0 +1,93 @@
+# Orientation rules for the crony-intel classifier.
+#
+# Read by tools/ai-distill/intel_orientations.py, which validates every name
+# against the tree and emits src/data/ai_intel_orientation_table.h. Edit this
+# file, never the generated header; the later learned classifier replaces the
+# table without changing the API (include/ai_intel.h).
+#
+# The five orientations and the reading of each rule come from
+# tools/ai-distill/meta/smogon-meta.md section 3.4 (SWEEPER / SETUP / SWAPPER /
+# TECHNICAL / ANCHOR) and the design notes in tools/ai-distill/book/INTEL.md.
+# That meta file is not part of this tree yet; the weights below are the
+# reviewable stand-in and every one of them is a named, citable rule.
+#
+# Format:
+#   <ORIENTATION>  effect:<EFFECT_NAME>         <weight 0..255>
+#   <ORIENTATION>  move:<MOVE_NAME>             <weight>
+#   <ORIENTATION>  holdEffect:<HOLD_EFFECT>     <weight>
+#   <ORIENTATION>  ability:<ABILITY_NAME>       <weight>
+#   scalar <ORIENTATION> strong_move|outsped|level_ahead|damage_low|self_boost|foe_drop <weight>
+#   power <n>            # minimum power for "strong_move"
+#
+# A revealed move contributes its effect row plus, when its power reaches
+# `power`, the strong_move row. A move listed by name contributes its move row
+# *instead of* its effect row (so Fake Out is not also counted as a plain hit).
+# Contributions are summed, then normalised to a soft mixture over the five
+# orientations (sum 255). Nothing observed means no mixture at all.
+
+# --- SETUP: raises its own stats, then expects to stay in ------------------
+SETUP  effect:EFFECT_STAT_CHANGE        128   # Swords Dance, Bulk Up, Calm Mind, Nasty Plot
+SETUP  effect:EFFECT_GROWTH             128
+SETUP  effect:EFFECT_ACUPRESSURE        128
+SETUP  effect:EFFECT_BELLY_DRUM         160
+SETUP  effect:EFFECT_CURSE              128   # for a Ghost: a boost that costs half HP
+SETUP  effect:EFFECT_SUBSTITUTE          96   # not a boost, but the same "set up then act" plan
+SETUP  ability:ABILITY_SPEED_BOOST       96   # free boosts every turn
+SETUP  ability:ABILITY_MOODY             96
+
+# --- SWEEPER: strong attacker that expects to move first -------------------
+SWEEPER  holdEffect:HOLD_EFFECT_CHOICE_BAND   192
+SWEEPER  holdEffect:HOLD_EFFECT_CHOICE_SPECS  192
+SWEEPER  holdEffect:HOLD_EFFECT_CHOICE_SCARF  192
+SWEEPER  holdEffect:HOLD_EFFECT_LIFE_ORB      128
+SWEEPER  holdEffect:HOLD_EFFECT_FOCUS_SASH     64
+
+# --- SWAPPER: wants to leave the field and come back ----------------------
+SWAPPER  effect:EFFECT_BATON_PASS       192
+SWAPPER  effect:EFFECT_TELEPORT         160
+SWAPPER  effect:EFFECT_ROAR             160   # phazing: forces the other side out
+SWAPPER  effect:EFFECT_ALLY_SWITCH       96
+SWAPPER  effect:EFFECT_HEALING_WISH      96
+SWAPPER  effect:EFFECT_DESTINY_BOND      64
+SWAPPER  move:MOVE_U_TURN              192
+SWAPPER  move:MOVE_VOLT_SWITCH         192
+SWAPPER  move:MOVE_FLIP_TURN           192
+SWAPPER  move:MOVE_PARTING_SHOT        192
+
+# --- TECHNICAL: wins by shaping the field, not by damage ------------------
+TECHNICAL  effect:EFFECT_NON_VOLATILE_STATUS  128
+TECHNICAL  effect:EFFECT_SPIKES               160
+TECHNICAL  effect:EFFECT_STEALTH_ROCK         160
+TECHNICAL  effect:EFFECT_TOXIC_SPIKES         160
+TECHNICAL  effect:EFFECT_PROTECT              128
+TECHNICAL  effect:EFFECT_LEECH_SEED           128
+TECHNICAL  effect:EFFECT_LIGHT_SCREEN         128
+TECHNICAL  effect:EFFECT_REFLECT              128
+TECHNICAL  effect:EFFECT_TAUNT                 96
+TECHNICAL  effect:EFFECT_ENCORE                96
+TECHNICAL  effect:EFFECT_TORMENT               64
+TECHNICAL  effect:EFFECT_HAZE                  96
+TECHNICAL  effect:EFFECT_YAWN                  96
+TECHNICAL  effect:EFFECT_WISH                  64
+TECHNICAL  effect:EFFECT_TRICK                160
+TECHNICAL  move:MOVE_FAKE_OUT                 192
+TECHNICAL  move:MOVE_KNOCK_OFF                128
+
+# --- ANCHOR: wins by not dying -------------------------------------------
+ANCHOR  effect:EFFECT_RESTORE_HP       192   # Recover, Roost, Soft-Boiled, Slack Off, Milk Drink
+ANCHOR  effect:EFFECT_SHORE_UP         192
+ANCHOR  effect:EFFECT_REST             128
+ANCHOR  effect:EFFECT_INGRAIN          128
+ANCHOR  holdEffect:HOLD_EFFECT_LEFTOVERS     128
+ANCHOR  holdEffect:HOLD_EFFECT_BLACK_SLUDGE  128
+ANCHOR  holdEffect:HOLD_EFFECT_ROCKY_HELMET   64
+ANCHOR  holdEffect:HOLD_EFFECT_ASSAULT_VEST  128
+
+# --- scalars --------------------------------------------------------------
+power 90
+scalar SWEEPER  strong_move   96
+scalar SWEEPER  outsped      128
+scalar SWEEPER  level_ahead   64
+scalar ANCHOR   damage_low   128
+scalar SETUP    self_boost    96
+scalar TECHNICAL foe_drop    128

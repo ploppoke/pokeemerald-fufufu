@@ -6,7 +6,7 @@
 
 **`pokeemerald-expansion`** is a GBA ROM hack base that equips developers with a comprehensive toolkit for creating Pokémon ROM hacks. **`pokeemerald-expansion`** is built on top of [pret's `pokeemerald`](https://github.com/pret/pokeemerald) decompilation project. **It is not a playable Pokémon game on its own.**
 
-> **This is a fork.** [plappp/pokeemerald-fufufu](https://github.com/plappp/pokeemerald-fufufu) is based on [rh-hideout/pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion). Upstream's credits and the RHH attribution below still apply, and AI-assisted contributions are welcome here: see the AI policy in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+> **This is a fork.** [ploppoke/pokeemerald-fufufu](https://github.com/ploppoke/pokeemerald-fufufu) is based on [rh-hideout/pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion). Upstream's credits and the RHH attribution below still apply, and AI-assisted contributions are welcome here: see the AI policy in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 # [Features](FEATURES.md)
 

@@ -370,7 +370,18 @@ PetalburgCity_Gym_EventScript_GiveEnigmaBerry::
 
 PetalburgCity_Gym_EventScript_NormanBattle::
 	msgbox PetalburgCity_Gym_Text_NormanIntro, MSGBOX_DEFAULT
+	@ Crony intel example (docs/tutorials/ai_intel.md): if the gym trainers
+	@ reported a player who sets up, Norman leads his counter team instead.
+	@ AiIntelGetOrientationWeight answers 0 when intel is off, so the branch is
+	@ inert in builds that do not enable it.
+	setvar VAR_0x8004, 1 @ AI_INTEL_ORIENT_SETUP
+	specialvar VAR_RESULT, AiIntelGetOrientationWeight
+	goto_if_ge VAR_RESULT, 128, PetalburgCity_Gym_EventScript_NormanCounterTeam
 	trainerbattle_no_intro TRAINER_NORMAN_1, PetalburgCity_Gym_Text_NormanDefeat
+	goto PetalburgCity_Gym_EventScript_NormanBattleWon
+PetalburgCity_Gym_EventScript_NormanCounterTeam::
+	trainerbattle_no_intro TRAINER_NORMAN_COUNTER, PetalburgCity_Gym_Text_NormanDefeat
+PetalburgCity_Gym_EventScript_NormanBattleWon::
 	message PetalburgCity_Gym_Text_ReceivedBalanceBadge
 	waitmessage
 	call Common_EventScript_PlayGymBadgeFanfare

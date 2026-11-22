@@ -24,4 +24,6 @@
 
                                             // Grand Total: 3790
 
+#include "config/intel.h"
+
 #endif // GUARD_CONFIG_SAVE_H

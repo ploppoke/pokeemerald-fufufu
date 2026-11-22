@@ -455,4 +455,11 @@
 #define B_POOL_RULE_MEGA_STONE_CLAUSE       FALSE    // Pick only 1 Pokémon with a Mega Stone.
 #define B_POOL_RULE_Z_CRYSTAL_CLAUSE        FALSE    // Pick only 1 Pokémon with a Z-Crystal.
 
+// Pokefish, the distilled battle AI. 0 = compiled out (default); 1 = compiled in
+// and used by every trainer whose AI flags include AI_FLAG_DISTILL_STUDENT. The
+// hand-written AI stays in place for every other trainer.
+#ifndef AI_DISTILL_STUDENT
+#define AI_DISTILL_STUDENT                  0
+#endif
+
 #endif // GUARD_CONFIG_BATTLE_H

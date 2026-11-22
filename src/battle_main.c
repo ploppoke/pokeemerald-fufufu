@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle.h"
+#include "ai_intel.h"
 #include "battle_anim.h"
 #include "battle_ai_main.h"
 #include "battle_ai_record.h"
@@ -1779,6 +1780,11 @@ void CB2_QuitRecordedBattle(void)
                 DestroyTask(taskId);
 
             gCurrentActionFuncId = B_ACTION_FINISHED;
+#if AI_DISTILL_INTEL
+            // The test runner's THEN block inspects the intel record, so it
+            // must be written before the outcome handler runs.
+            AiIntel_BattleEnd();
+#endif
             sEndTurnFuncsTable[gBattleOutcome & 0x7F](); // Contains TestRunner_Battle_AfterLastTurn
         }
         FreeRestoreBattleData();
@@ -3044,11 +3050,17 @@ void SwitchInClearSetData(enum BattlerId battler, struct Volatiles *volatilesCop
     #endif // TESTING
 
     Ai_UpdateSwitchInData(battler);
+#if AI_DISTILL_INTEL
+    AiIntel_ObserveSendOut(battler);
+#endif
 }
 
 void FaintClearSetData(enum BattlerId battler)
 {
     // Data cleared both on switch and faint
+#if AI_DISTILL_INTEL
+    AiIntel_ObserveLeave(battler);
+#endif
     ClearSetDataOnLeave(battler);
 
     for (enum Stat i = 0; i < NUM_BATTLE_STATS; i++)
@@ -5049,7 +5061,7 @@ static void RunTurnActionsFunctions(void)
     }
 
     // Z-move slides appear right before move instead of at the beginning of turn like other gimmicks
-    if (GetActiveGimmick(gBattlerByTurnOrder[gCurrentTurnActionNumber]) == GIMMICK_Z_MOVE && TryTrainerSlideGimmick(gBattlerByTurnOrder[gCurrentTurnActionNumber]))
+    if (gCurrentTurnActionNumber < gBattlersCount && GetActiveGimmick(gBattlerByTurnOrder[gCurrentTurnActionNumber]) == GIMMICK_Z_MOVE && TryTrainerSlideGimmick(gBattlerByTurnOrder[gCurrentTurnActionNumber]))
         return;
 
     sTurnActionsFuncsTable[gCurrentActionFuncId]();
@@ -5295,6 +5307,9 @@ static void HandleEndTurn_FinishBattle(void)
                 CalculateMonStats(&gParties[B_TRAINER_PLAYER][i]);
         }
         RecordedBattle_SetPlaybackFinished();
+#if AI_DISTILL_INTEL
+        AiIntel_BattleEnd();
+#endif
         if (gTestRunnerEnabled)
             TestRunner_Battle_AfterLastTurn();
 

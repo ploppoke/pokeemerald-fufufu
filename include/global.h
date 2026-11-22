@@ -1092,6 +1092,8 @@ struct Bag
     struct ItemSlot berries[BAG_BERRIES_COUNT];
 };
 
+#include "ai_intel.h"
+
 struct SaveBlock1
 {
     /*0x00*/ struct Coords16 pos;
@@ -1200,6 +1202,8 @@ struct SaveBlock1
 #endif //FREE_UNION_ROOM_CHAT
 #if FREE_TRAINER_HILL == FALSE
     /*0x3???*/ struct TrainerHillSave trainerHill;
+#elif AI_DISTILL_INTEL
+    /*0x3???*/ struct AiIntelSave aiIntel; // crony intel, docs/tutorials/ai_intel.md
 #endif //FREE_TRAINER_HILL
     /*0x3???*/ struct WaldaPhrase waldaPhrase;
 #if FREE_TRAINER_TOWER == FALSE && IS_FRLG

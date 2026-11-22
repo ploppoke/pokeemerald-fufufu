@@ -638,3 +638,17 @@ gSpecials::
 	def_special UpdateTrainerCardPhotoIcons
 	def_special StickerManGetBragFlags
 	def_special CheckAddCoins
+
+@ Crony intel (docs/tutorials/ai_intel.md). These answer 0/FALSE when the
+@ feature is compiled off, so authored branches stay inert.
+	def_special AiIntelResetChain
+	def_special AiIntelLockChain
+	def_special AiIntelGetSeenCount
+	def_special AiIntelCountSeenOfType
+	def_special AiIntelGetOrientationWeight
+	def_special AiIntelGetHighestLevel
+	def_special AiIntelHasSeenSpecies
+	def_special AiIntelHasSeenMove
+	def_special AiIntelGetConfidence
+	def_special AiIntelGetHabitCount
+	def_special AiIntelBufferIntroText

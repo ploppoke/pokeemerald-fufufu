@@ -4,6 +4,8 @@
 #include "battle_controllers.h"
 #include "battle_factory.h"
 #include "battle_ai_record.h"
+#include "battle_ai_distill.h"
+#include "ai_intel.h"
 #include "constants/abilities.h"
 #include "constants/hold_effects.h"
 #include "constants/battle_ai.h"
@@ -21,6 +23,8 @@ void RecordKnownMove(enum BattlerId battler, enum Move move)
 {
     s32 moveIndex;
 
+    AiIntel_ObserveMove(battler, move);
+
     for (moveIndex = 0; moveIndex < MAX_MON_MOVES; moveIndex++)
     {
         if (gBattleMons[battler].moves[moveIndex] == move)
@@ -31,6 +35,7 @@ void RecordKnownMove(enum BattlerId battler, enum Move move)
     {
         gBattleHistory->usedMoves[battler][moveIndex] = move;
         GetRecordedPartyMonData(battler)->moves[moveIndex] = move;
+        AiDistill_NoteRevealMove(battler, move);
     }
 }
 
@@ -41,14 +46,18 @@ void RecordAllMoves(enum BattlerId battler)
 
 void RecordAbilityBattle(enum BattlerId battlerId, enum Ability abilityId)
 {
+    AiIntel_ObserveAbility(battlerId, abilityId);
     gBattleHistory->abilities[battlerId] = abilityId;
     GetRecordedPartyMonData(battlerId)->ability = abilityId;
+    AiDistill_NoteRevealAbility(battlerId, abilityId);
 }
 
 void RecordItemEffectBattle(enum BattlerId battlerId, enum HoldEffect itemEffect)
 {
+    AiIntel_ObserveItemEffect(battlerId, itemEffect);
     gBattleHistory->itemEffects[battlerId] = itemEffect;
     GetRecordedPartyMonData(battlerId)->holdEffect = itemEffect;
+    AiDistill_NoteRevealItem(battlerId, gBattleMons[battlerId].item, itemEffect);
 }
 
 void ClearBattlerAbilityHistory(enum BattlerId battlerId)

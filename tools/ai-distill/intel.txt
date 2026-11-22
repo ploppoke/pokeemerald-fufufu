@@ -1,0 +1,42 @@
+# Crony intel chains. Read by tools/ai-distill/intel_groups.py.
+#
+# A chain is a set of maps whose trainers fight in sequence before a boss.
+# Every trainer referenced by a `trainerbattle_*` command in a listed map
+# reports what it saw to the chain's record; the `read:` trainers are the
+# bosses that read it. Groups are declared per region; only the compiled
+# region's groups are generated, so this file is valid for both builds.
+#
+# Format:
+#   group <id> region:<emerald|frlg> maps:<prefix>[,<prefix>...] read:<selector>[,<selector>...] weight:<0..255>
+# Selectors: TRAINER_NAME or class:Class Name (prefix match, e.g. class:Leader
+# also matches "Leader Frlg"). weight is the information weight of the cronies
+# in their own objective (docs/tutorials/ai_intel.md); it is stored, not applied yet.
+
+# --- Hoenn gyms -----------------------------------------------------------
+# Lavaridge's gym has no cronie trainers in this tree, so it has no group:
+# a chain with no reporters can only pass on a default prior.
+group  1  region:emerald maps:PetalburgCity_Gym        read:class:Leader weight:160
+group  2  region:emerald maps:RustboroCity_Gym         read:class:Leader weight:160
+group  3  region:emerald maps:DewfordTown_Gym          read:class:Leader weight:160
+group  4  region:emerald maps:MauvilleCity_Gym         read:class:Leader weight:160
+group  6  region:emerald maps:FortreeCity_Gym          read:class:Leader weight:160
+group  7  region:emerald maps:MossdeepCity_Gym         read:class:Leader weight:160
+group  8  region:emerald maps:SootopolisCity_Gym_      read:class:Leader weight:160
+
+# --- Hoenn league: one chain across the five rooms -------------------------
+group  9  region:emerald maps:EverGrandeCity_          read:class:Champion weight:200
+
+# --- Villain hideouts: the leader waits at the end of the dungeon ---------
+group 10  region:emerald maps:AquaHideout_,SeafloorCavern_Room9 read:class:Aqua_Leader weight:224
+group 11  region:emerald maps:MagmaHideout_            read:class:Magma_Leader weight:224
+
+# --- Kanto (FireRed/LeafGreen builds) ------------------------------------
+group 20  region:frlg maps:PewterCity_Gym_Frlg         read:class:Leader weight:160
+group 21  region:frlg maps:CeruleanCity_Gym_Frlg       read:class:Leader weight:160
+group 22  region:frlg maps:VermilionCity_Gym_Frlg      read:class:Leader weight:160
+group 23  region:frlg maps:CeladonCity_Gym_Frlg        read:class:Leader weight:160
+group 24  region:frlg maps:FuchsiaCity_Gym_Frlg        read:class:Leader weight:160
+group 25  region:frlg maps:SaffronCity_Gym_Frlg        read:class:Leader weight:160
+group 26  region:frlg maps:CinnabarIsland_Gym_Frlg     read:class:Leader weight:160
+group 27  region:frlg maps:ViridianCity_Gym_Frlg       read:class:Leader weight:160
+group 28  region:frlg maps:PokemonLeague_              read:class:Champion weight:200

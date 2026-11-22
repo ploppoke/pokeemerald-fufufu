@@ -1,6 +1,6 @@
 <!--- Provide a descriptive title that describes what was changed in this PR. --->
 
-<!--- CONTRIBUTING.md : https://github.com/plappp/pokeemerald-fufufu/blob/main/CONTRIBUTING.md --->
+<!--- CONTRIBUTING.md : https://github.com/ploppoke/pokeemerald-fufufu/blob/main/CONTRIBUTING.md --->
 
 <!--- Before submitting, ensure the following:--->
 

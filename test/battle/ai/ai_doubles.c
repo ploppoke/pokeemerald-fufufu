@@ -1422,3 +1422,19 @@ AI_DOUBLE_BATTLE_TEST("AI can choose a status move that boosts the attack by two
         }
     }
 }
+
+AI_DOUBLE_BATTLE_TEST("AI uses its only usable move when it targets the user or ally and the ally has fainted")
+{
+    GIVEN {
+        ASSUME(GetMoveTarget(MOVE_ACUPRESSURE) == TARGET_USER_OR_ALLY);
+        AI_FLAGS(AI_FLAG_CHECK_BAD_MOVE | AI_FLAG_CHECK_VIABILITY | AI_FLAG_TRY_TO_FAINT);
+        PLAYER(SPECIES_WOBBUFFET);
+        PLAYER(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET) { MovesWithPP({MOVE_TACKLE, 0}, {MOVE_ACUPRESSURE, 30}); }
+        OPPONENT(SPECIES_WOBBUFFET) { HP(0); }
+    } WHEN {
+        TURN {}
+    } SCENE {
+        ANIMATION(ANIM_TYPE_MOVE, MOVE_ACUPRESSURE, opponentLeft);
+    }
+}

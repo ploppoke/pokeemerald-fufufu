@@ -1,5 +1,6 @@
 #include "global.h"
 #include "battle.h"
+#include "ai_intel.h"
 #include "battle_anim.h"
 #include "battle_controllers.h"
 #include "malloc.h"
@@ -70,6 +71,10 @@ void AllocateBattleResources(void)
 
 void FreeBattleResources(void)
 {
+#if AI_DISTILL_INTEL
+    // The crony's notebook is written to the save before the battle heap goes.
+    AiIntel_BattleEnd();
+#endif
     if (gBattleTypeFlags & BATTLE_TYPE_TRAINER_TOWER && gMapHeader.regionMapSectionId == MAPSEC_TRAINER_TOWER_2)
         FreeTrainerTowerBattleStruct();
     else if (gBattleTypeFlags & BATTLE_TYPE_TRAINER_HILL)
