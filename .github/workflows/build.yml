@@ -49,7 +49,7 @@ jobs:
       - name: ROM (Emerald)
         env:
           GAME_VERSION: EMERALD
-        run: make -j$(nproc) -O all
+        run: make -j"$(nproc)" -O all
 
   build-firered:
     if: github.actor != 'allcontributors[bot]'
@@ -84,7 +84,7 @@ jobs:
           key: tools-${{ runner.os }}-${{ hashFiles('tools/*/Makefile', 'tools/**/*.c', 'tools/**/*.cpp', 'tools/**/*.h') }}
 
       - name: ROM (Firered)
-        run: make firered -j$(nproc) -O
+        run: make firered -j"$(nproc)" -O
 
   build-leafgreen:
     if: github.actor != 'allcontributors[bot]'
@@ -119,7 +119,7 @@ jobs:
           key: tools-${{ runner.os }}-${{ hashFiles('tools/*/Makefile', 'tools/**/*.c', 'tools/**/*.cpp', 'tools/**/*.h') }}
 
       - name: ROM (Leafgreen)
-        run: make leafgreen -j$(nproc) -O
+        run: make leafgreen -j"$(nproc)" -O
 
   release:
     if: github.actor != 'allcontributors[bot]'
@@ -156,7 +156,7 @@ jobs:
       - name: Release
         env:
           GAME_VERSION: EMERALD
-        run: make -j$(nproc) release
+        run: make -j"$(nproc)" release
 
   test:
     if: github.actor != 'allcontributors[bot]'
@@ -196,17 +196,17 @@ jobs:
         env:
           GAME_VERSION: EMERALD
           TEST: 1
-        run: make -j$(nproc) check
+        run: make -j"$(nproc)" check
 
-  # Gate job: satisfies the "build" branch protection rule.
-  # Passes only when all parallel build/test jobs succeed.
+  # Report a failed gate rather than skipping it when a dependency fails.
   build:
-    if: github.actor != 'allcontributors[bot]'
+    if: ${{ always() && github.actor != 'allcontributors[bot]' }}
     runs-on: ubuntu-latest
     needs: [build-emerald, build-firered, build-leafgreen, release, test]
     steps:
-      - name: All builds passed
-        run: echo "All builds and tests passed."
+      - name: Require all build and test jobs to pass
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}
+        run: exit 1
 
   docs_validate:
     if: github.actor != 'allcontributors[bot]'
@@ -221,7 +221,6 @@ jobs:
   allcontributors:
     if: github.actor == 'allcontributors[bot]'
     runs-on: ubuntu-latest
-    needs: []
     steps:
       - name: Automatically pass for allcontributors
         run: echo "CI automatically passes for allcontributors" && exit 0
