@@ -87,7 +87,7 @@ out=build/obfuscation-smoke
 "$MGBA_HARNESS" pokeemerald.gba "$out/omvll-boot" 3600 > "$out/omvll-boot.log" 2>&1
 ```
 
-Check the `*-boot.f3600.png` captures for the logo/title sequence and the logs for fatal errors or illegal instructions. If the capture misses the sequence, add earlier frame numbers before `3600`. Without the harness, boot both images interactively in mGBA. A boot smoke test is not gameplay or save validation: exercise the affected code paths in the obfuscated ROM before shipping it.
+Inspect the screenshots for the Pokémon logo or title screen, and check the logs for fatal errors or illegal instructions. Frame 3600 is only a starting point: a blank or transitional frame does not by itself mean the ROM hung. Capture nearby frames, or, if your harness accepts frames beyond 3600, append `3780 4200` to the commands above. If your harness stops at 3600 and you cannot see the sequence, boot both images interactively in mGBA. A boot smoke test is not gameplay or save validation: exercise the affected code paths in the obfuscated ROM before shipping it.
 
 ## Choosing files and measuring cost
 
