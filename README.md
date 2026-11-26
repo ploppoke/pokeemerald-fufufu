@@ -45,7 +45,7 @@ If you're new to git and GitHub, [Team Aqua's Asset Repo](https://github.com/Paw
 
 For detailed documentation, visit the [pokeemerald-expansion documentation page](https://rh-hideout.github.io/pokeemerald-expansion/).
 
-For this fork's optional Clang build with O-MVLL, see the [obfuscation guide](OBFUSCATION.md).
+For this fork's optional Clang build with O-MVLL, see the [obfuscation guide](OBFUSCATION.md). To inspect a built ROM, including charmap-encoded game text that plain `strings` cannot decode, use the companion [gba-tools](https://github.com/ploppoke/gba-tools).
 
 # [Contributions](CONTRIBUTING.md)
 If you are looking to [report a bug](CONTRIBUTING.md#Bug-Report), [open a pull request](CONTRIBUTING.md#Pull-Requests), or [request a feature](CONTRIBUTING.md#Feature-Request), our [`CONTRIBUTING.md`](CONTRIBUTING.md) has guides for each.
