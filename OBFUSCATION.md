@@ -231,7 +231,7 @@ Both images return identical, correct game text: `Pikachu` for species 19, `Stat
 | EWRAM | 229,184 | 233,309 | +4,125 |
 | IWRAM | 28,356 | 28,356 | 0 |
 
-The 4,125 EWRAM bytes are ten decode ring buffers (4,056 bytes of data) plus their indices and alignment. Cycle counts below are `ARMCore::cycles` deltas from the same probe, per call, with one frame equal to 280,896 cycles:
+The 4,125 EWRAM bytes are ten decode ring buffers (4,056 bytes of data) and their ten 4-byte indices; the remaining 29 bytes are section alignment. Cycle counts below are `ARMCore::cycles` deltas from the same probe, per call, with one frame equal to 280,896 cycles:
 
 | getter | field | plain | encrypted | delta | share of a frame |
 | --- | --- | ---: | ---: | ---: | ---: |
