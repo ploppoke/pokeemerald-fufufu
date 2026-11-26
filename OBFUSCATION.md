@@ -138,6 +138,8 @@ gba-diff "$plain/pokeemerald.elf" pokeemerald.elf --target-tree . \
 
 Compare images built from the same source revision; unrelated layout or source changes also alter the string inventory. A smaller ASCII inventory is evidence that selected literals were encoded, not proof that game text was hidden.
 
+For changes that belong in source, [PKA](https://github.com/ploppoke/PatchouliKnowledgeAdvance) (`pka`) stages guarded edits in a copy of a Git-pinned decomp checkout, rebuilds with plain Clang rather than O-MVLL, and verifies the rebuilt ROM; it does not patch the built image.
+
 ## Choosing files and measuring cost
 
 Start with one or two self-contained, non-critical C files and expand only after testing them. The `random.c`/`util.c` pair is an integration example, not a recommendation to obfuscate every hot path. Avoid starting with startup, interrupt, flash/save, timing-sensitive, or inline-assembly-heavy code.
