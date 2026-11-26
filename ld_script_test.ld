@@ -48,6 +48,7 @@ SECTIONS {
         test/*.o(.bss);
         *libc.a:*.o(.bss*);
         *libgcc.a:*.o(.bss*);
+        *libclang_rt.builtins-armv4t.a:*.o(.bss*);
         *libnosys.a:*.o(.bss*);
 
         src/m4a.o(.bss.code);
@@ -92,6 +93,7 @@ SECTIONS {
     {
         *libagbsyscall.a:*.o(.text*);
         *libgcc.a:*.o(.text*);
+        *libclang_rt.builtins-armv4t.a:*.o(.text*);
         *libc.a:*.o(.text*);
         *libnosys.a:*.o(.text*);
     } > ROM =0
@@ -119,6 +121,8 @@ SECTIONS {
     SUBALIGN(4)
     {
         *libgcc.a:*.o(.rodata*);
+        *libclang_rt.builtins-armv4t.a:*.o(.rodata*);
+        *libclang_rt.builtins-armv4t.a:*.o(.data*);
         *libc.a:*.o(.rodata*);
         *libc.a:*.o(.data*);
         src/libisagbprn.o(.rodata);

@@ -66,7 +66,12 @@ include config.mk
 all: rom
 
 # Toolchain selection
+USE_CLANG ?= 0
+ifeq ($(USE_CLANG),1)
+override TOOLCHAIN :=
+else
 TOOLCHAIN := $(DEVKITARM)
+endif
 # don't use dkP's base_tools anymore
 # because the redefinition of $(CC) conflicts
 # with when we want to use $(CC) to preprocess files
@@ -159,13 +164,42 @@ endif
 CPPFLAGS := $(INCLUDE_CPP_ARGS) -Wno-trigraphs -DMODERN=1 -DTESTING=$(TEST) -D$(GAME_VERSION) -std=gnu17
 ifeq ($(RELEASE),1)
 	override CPPFLAGS += -DRELEASE
-	ifeq ($(USE_LTO_ON_RELEASE),1)
-		LTO := 1
+	ifneq ($(USE_CLANG),1)
+		ifeq ($(USE_LTO_ON_RELEASE),1)
+			LTO := 1
+		endif
 	endif
 endif
+# Self-hosted clang + picolibc toolchain (https://github.com/ploppoke/gba-omvll).
+# USE_CLANG=1 replaces the GCC cpp/cc1 pipeline with clang for every C file;
+# OBFUSCATE=1 builds only OBFUSCATE_SRCS through the O-MVLL pass plugin.
+# Assembly and linking stay on GNU binutils (Wonderful toolchain or Homebrew).
+LLVM_PREFIX    ?= $(abspath ../toolchain/llvm)
+CLANG          ?= $(LLVM_PREFIX)/bin/clang
+OMVLL_PLUGIN   ?= $(HOME)/decomp/poke/omvll-build/libOMVLL.dylib
+OMVLL_CONFIG   ?= $(abspath ../gba-omvll/omvll/gba_omvll.py)
+PICOLIBC_DIR   ?= $(LLVM_PREFIX)/picolibc
+BUILTINS_LIB   ?= $(LLVM_PREFIX)/builtins/libclang_rt.builtins-armv4t.a
+OBFUSCATE      ?= 0
+OBFUSCATE_SRCS ?=
+CLANG_TARGET   := --target=armv4t-none-eabi -mcpu=arm7tdmi -march=armv4t -mthumb -mabi=apcs-gnu
+CLANGFLAGS     = $(CLANG_TARGET) -O$(O_LEVEL) -std=gnu17 -w -fno-strict-aliasing -ffreestanding -fno-addrsig
+C_TOOLCHAIN    := $(if $(filter 1,$(USE_CLANG)),clang,gcc)
+C_TOOLCHAIN_STAMP := $(OBJ_DIR)/.toolchain-$(C_TOOLCHAIN)
+
+ifeq ($(USE_CLANG),1)
+ifneq ($(LTO),0)
+$(error LLVM LTO is unsupported by the GNU assembler/linker pipeline; set LTO=0)
+endif
+CLANG_CPP = "$(CLANG)" $(CLANG_TARGET) -ffreestanding -E -x c
+CLANG_CPPFLAGS = $(CPPFLAGS) -isystem "$(PICOLIBC_DIR)/include" -Wno-unknown-warning-option
+CLANG_LIBS := $(PICOLIBC_DIR)/lib/libc.a $(BUILTINS_LIB)
+LIB := --start-group "$(PICOLIBC_DIR)/lib/libc.a" "$(BUILTINS_LIB)" --end-group -L../../libagbsyscall -lagbsyscall
+else
 ARMCC := $(PREFIX)gcc
 PATH_ARMCC := PATH="$(PATH)" $(ARMCC)
 CC1 := $(shell $(PATH_ARMCC) --print-prog-name=cc1) -quiet
+endif
 
 # Pokefish (distilled battle AI) can be compiled into a shipping build; it is
 # gated per trainer by AI_FLAG_DISTILL_STUDENT at run time.
@@ -210,8 +244,10 @@ ifeq ($(DEPRECATED_ERROR),0)
   endif
 endif
 
+ifneq ($(USE_CLANG),1)
 LIBPATH := -L "$(dir $(shell $(PATH_ARMCC) -mthumb -print-file-name=libgcc.a))" -L "$(dir $(shell $(PATH_ARMCC) -mthumb -print-file-name=libnosys.a))" -L "$(dir $(shell $(PATH_ARMCC) -mthumb -print-file-name=libc.a))"
 LIB := $(LIBPATH) -lc -lnosys -lgcc -L../../libagbsyscall -lagbsyscall
+endif
 # Enable debug info if set
 ifeq ($(DINFO),1)
   override CFLAGS += -g
@@ -325,6 +361,10 @@ endif
 C_SRCS_IN := $(wildcard $(C_SUBDIR)/*.c $(C_SUBDIR)/*/*.c $(C_SUBDIR)/*/*/*.c)
 C_SRCS := $(foreach src,$(C_SRCS_IN),$(if $(findstring .inc.c,$(src)),,$(src)))
 C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(C_SRCS))
+ifeq ($(USE_CLANG)$(OBFUSCATE),11)
+OBFUSCATE_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.omvll.o,$(filter $(OBFUSCATE_SRCS),$(C_SRCS)))
+C_OBJS := $(patsubst $(C_SUBDIR)/%.c,$(C_BUILDDIR)/%.o,$(filter-out $(OBFUSCATE_SRCS),$(C_SRCS))) $(OBFUSCATE_OBJS)
+endif
 
 TEST_SRCS_IN := $(wildcard $(TEST_SUBDIR)/*.c $(TEST_SUBDIR)/*/*.c $(TEST_SUBDIR)/*/*/*.c)
 TEST_SRCS := $(foreach src,$(TEST_SRCS_IN),$(if $(findstring .inc.c,$(src)),,$(src)))
@@ -467,6 +507,7 @@ clean-teachables: clean-teachables_intermediates
 	@touch $(C_SUBDIR)/pokemon.c
 
 $(C_BUILDDIR)/librfu_intr.o: CFLAGS := -mthumb-interwork -O2 -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -fno-toplevel-reorder -Wno-pointer-to-int-cast
+$(C_BUILDDIR)/librfu_intr.o $(C_BUILDDIR)/librfu_intr.omvll.o: CLANG_TARGET += -marm
 $(C_BUILDDIR)/berry_crush.o: override CFLAGS += -Wno-address-of-packed-member
 $(C_BUILDDIR)/agb_flash.o: override CFLAGS += -fno-toplevel-reorder
 $(C_BUILDDIR)/pokedex_plus_hgss.o: CFLAGS := -mthumb -mthumb-interwork -O2 -mabi=apcs-gnu -mtune=arm7tdmi -march=armv4t -Wno-pointer-to-int-cast -std=gnu17 -Werror -Wall -Wno-strict-aliasing -Wno-attribute-alias -Woverride-init
@@ -478,14 +519,30 @@ $(C_BUILDDIR)/graphics.o: override CFLAGS += -Wno-missing-braces
 
 # Dependency rules (for the *.c & *.s sources to .o files)
 # Have to be explicit or else missing files won't be reported.
-$(C_BUILDDIR)/move_relearner.o: $(C_SUBDIR)/move_relearner.c $(DATA_SRC_SUBDIR)/tutor_moves.h
-$(C_BUILDDIR)/pokemon.o: $(C_SUBDIR)/pokemon.c $(DATA_SRC_SUBDIR)/pokemon/teachable_learnsets.h
+$(C_BUILDDIR)/move_relearner.o $(C_BUILDDIR)/move_relearner.omvll.o: $(C_SUBDIR)/move_relearner.c $(DATA_SRC_SUBDIR)/tutor_moves.h
+$(C_BUILDDIR)/pokemon.o $(C_BUILDDIR)/pokemon.omvll.o: $(C_SUBDIR)/pokemon.c $(DATA_SRC_SUBDIR)/pokemon/teachable_learnsets.h
 
 # As a side effect, they're evaluated immediately instead of when the rule is invoked.
 # It doesn't look like $(shell) can be deferred so there might not be a better way (Icedude_907: there is soon).
 
+# C objects must be rebuilt if the same build directory switches compilers.
+$(C_TOOLCHAIN_STAMP):
+	@rm -f "$(OBJ_DIR)/.toolchain-gcc" "$(OBJ_DIR)/.toolchain-clang"
+	@touch "$@"
+
+$(C_OBJS) $(TEST_OBJS): $(C_TOOLCHAIN_STAMP)
+
+define COMPILE_CLANG
+	@echo "$(CLANG) $(2) -o $@ $(1)"
+	@$(CLANG_CPP) $(CLANG_CPPFLAGS) $(1) | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $(1) charmap.txt > $(@:.o=.i)
+	@$(3) "$(CLANG)" $(CLANGFLAGS) $(2) -S $(@:.o=.i) -o $(@:.o=.s)
+	@$(AS) $(ASFLAGS) -o $@ $(@:.o=.s)
+endef
+
 $(C_BUILDDIR)/%.o: $(C_SUBDIR)/%.c
-ifneq ($(KEEP_TEMPS),1)
+ifeq ($(USE_CLANG),1)
+	$(call COMPILE_CLANG,$(C_SUBDIR)/$*.c)
+else ifneq ($(KEEP_TEMPS),1)
 	@echo "$(CC1) <flags> -o $@ $<"
 	@$(CPP) $(CPPFLAGS) $< | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(CC1) $(CFLAGS) -o - - | cat - <(echo -e ".text\n\t.align\t2, 0") | $(AS) $(ASFLAGS) -o $@ -
 else
@@ -495,18 +552,36 @@ else
 	$(AS) $(ASFLAGS) -o $@ $(C_BUILDDIR)/$*.s
 endif
 
+# Selected translation units compiled through O-MVLL.
+ifneq ($(OBFUSCATE_OBJS),)
+$(OBFUSCATE_OBJS): $(C_BUILDDIR)/%.omvll.o: $(C_SUBDIR)/%.c $(OMVLL_PLUGIN) $(OMVLL_CONFIG)
+	$(call COMPILE_CLANG,$(C_SUBDIR)/$*.c,-fpass-plugin="$(OMVLL_PLUGIN)",OMVLL_CONFIG="$(OMVLL_CONFIG)")
+
+$(C_BUILDDIR)/%.omvll.d: $(C_SUBDIR)/%.c
+	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I tools/agbcc/include $<
+endif
+
 $(C_BUILDDIR)/%.d: $(C_SUBDIR)/%.c
 	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I tools/agbcc/include $<
 
 ifneq ($(NODEP),1)
 -include $(ALL_TUTORS_JSON), $(ALL_TEACHING_TYPES_JSON),
--include $(addprefix $(OBJ_DIR)/,$(C_SRCS:.c=.d))
+-include $(C_OBJS:.o=.d)
 endif
 
 ifeq ($(TEST),1)
+ifeq ($(USE_CLANG),1)
+# LLVM's Thumb literal-pool sizing misses inline-asm macro expansion in Test254.
+$(TEST_BUILDDIR)/pokemon.o: CLANGFLAGS += -O0
+endif
+
 $(TEST_BUILDDIR)/%.o: $(TEST_SUBDIR)/%.c
+ifeq ($(USE_CLANG),1)
+	$(call COMPILE_CLANG,$(TEST_SUBDIR)/$*.c,-fno-integrated-as)
+else
 	@echo "$(CC1) <flags> -o $@ $<"
 	@$(CPP) $(CPPFLAGS) $< | $(PREPROC) -i -g $(ASSETS_DIR_NAME) $< charmap.txt | $(CC1) $(CFLAGS) -o - - | cat - <(echo -e ".text\n\t.align\t2, 0") | $(AS) $(ASFLAGS) -o $@ -
+endif
 
 $(TEST_BUILDDIR)/%.d: $(TEST_SUBDIR)/%.c
 	$(SCANINC) -M $@ -g $(ASSETS_DIR_NAME) $(INCLUDE_SCANINC_ARGS) -I tools/agbcc/include $<
@@ -594,7 +669,7 @@ $(ELF): $(LD_SCRIPT) $(OBJS) libagbsyscall
 else
 # Output .map file, memory usage readout and gc sections to clean-up unused data
 LDFLAGS = -Map ../../$(MAP) --print-memory-usage --gc-sections
-$(ELF): $(LD_SCRIPT) $(OBJS) libagbsyscall
+$(ELF): $(LD_SCRIPT) $(OBJS) libagbsyscall $(CLANG_LIBS)
 	@cd $(OBJ_DIR) && $(LD) $(LDFLAGS) -T ../../$<  -o ../../$@ $(OBJS_REL) $(LIB) | cat
 	@echo "cd $(OBJ_DIR) && $(LD) $(LDFLAGS) -T ../../$< -o ../../$@ <objs> <libs> | cat"
 	$(FIX) $@ -t"$(TITLE)" -c$(GAME_CODE) -m$(MAKER_CODE) -r$(REVISION) --silent
