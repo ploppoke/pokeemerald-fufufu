@@ -853,6 +853,8 @@ u32 GetSpeciesHeight(enum Species species);
 u32 GetSpeciesWeight(enum Species species);
 enum Type GetSpeciesType(enum Species species, u8 slot);
 enum Ability GetSpeciesAbility(enum Species species, u8 slot);
+const u8 *GetAbilityName(enum Ability ability);
+const u8 *GetAbilityDescription(enum Ability ability);
 u32 GetSpeciesBaseHP(enum Species species);
 u32 GetSpeciesBaseAttack(enum Species species);
 u32 GetSpeciesBaseDefense(enum Species species);

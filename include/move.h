@@ -251,23 +251,14 @@ static inline enum Move SanitizeMoveId(enum Move moveId)
     return moveId;
 }
 
-static inline const u8 *GetMoveName(enum Move moveId)
-{
-    return gMovesInfo[SanitizeMoveId(moveId)].name;
-}
+const u8 *GetMoveName(enum Move moveId);
 
 static inline enum BattleMoveEffects GetMoveEffect(enum Move moveId)
 {
     return gMovesInfo[SanitizeMoveId(moveId)].effect;
 }
 
-static inline const u8 *GetMoveDescription(enum Move moveId)
-{
-    moveId = SanitizeMoveId(moveId);
-    if (GetMoveEffect(moveId) == EFFECT_PLACEHOLDER)
-        return gNotDoneYetDescription;
-    return gMovesInfo[moveId].description;
-}
+const u8 *GetMoveDescription(enum Move moveId);
 
 static inline enum Type GetMoveType(enum Move moveId)
 {
@@ -293,7 +284,7 @@ static inline enum MoveTarget GetMoveTarget(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
     enum MoveTarget target = gMovesInfo[moveId].target;
-    assertf(target != TARGET_SMART || gMovesInfo[moveId].strikeCount > 1, "Smart target requires strikeCount > 1: %S", gMovesInfo[moveId].name);
+    assertf(target != TARGET_SMART || gMovesInfo[moveId].strikeCount > 1, "Smart target requires strikeCount > 1: %S", GetMoveName(moveId));
     return target;
 }
 
@@ -305,14 +296,14 @@ static inline u32 GetMovePP(enum Move moveId)
 static inline enum ZEffect GetMoveZEffect(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    assertf(GetMoveCategory(moveId) == DAMAGE_CATEGORY_STATUS, "not a status move: %S", gMovesInfo[moveId].name);
+    assertf(GetMoveCategory(moveId) == DAMAGE_CATEGORY_STATUS, "not a status move: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].zMove.effect;
 }
 
 static inline u32 GetMoveZPowerOverride(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    assertf(GetMoveCategory(moveId) != DAMAGE_CATEGORY_STATUS, "not a damaging move: %S", gMovesInfo[moveId].name);
+    assertf(GetMoveCategory(moveId) != DAMAGE_CATEGORY_STATUS, "not a damaging move: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].zMove.powerOverride;
 }
 
@@ -603,7 +594,7 @@ static inline u32 GetMoveTwoTurnAttackStringId(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
     enum BattleMoveEffects effect = gMovesInfo[moveId].effect;
-    assertf(gBattleMoveEffects[effect].twoTurnEffect, "not a two-turn move: %S", gMovesInfo[moveId].name);
+    assertf(gBattleMoveEffects[effect].twoTurnEffect, "not a two-turn move: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.twoTurnAttack.stringId;
 }
 
@@ -611,7 +602,7 @@ static inline u32 GetTwoTurnMoveSemiInvulnerability(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
     enum BattleMoveEffects effect = gMovesInfo[moveId].effect;
-    assertf(effect == EFFECT_SEMI_INVULNERABLE || effect == EFFECT_SKY_DROP, "not a two-turn move with status: %S", gMovesInfo[moveId].name);
+    assertf(effect == EFFECT_SEMI_INVULNERABLE || effect == EFFECT_SKY_DROP, "not a two-turn move with status: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.twoTurnAttack.state;
 }
 
@@ -619,7 +610,7 @@ static inline u32 GetTwoTurnMoveWeather(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
     enum BattleMoveEffects effect = gMovesInfo[moveId].effect;
-    assertf(effect == EFFECT_TWO_TURNS_ATTACK || effect == EFFECT_SOLAR_BEAM, "not a two-turn move with weather: %S", gMovesInfo[moveId].name);
+    assertf(effect == EFFECT_TWO_TURNS_ATTACK || effect == EFFECT_SOLAR_BEAM, "not a two-turn move with weather: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.twoTurnAttack.weather;
 }
 
@@ -716,14 +707,14 @@ static inline u32 GetMoveEffectArg_Status(enum Move moveId)
 
     moveId = SanitizeMoveId(moveId);
     enum BattleMoveEffects effect = gMovesInfo[moveId].effect;
-    assertf(effect == EFFECT_FOCUS_ENERGY || effect == EFFECT_DOUBLE_POWER_ON_ARG_STATUS || MoveHasAdditionalEffect(moveId, MOVE_EFFECT_REMOVE_STATUS), "not a move with status: %S", gMovesInfo[moveId].name);
+    assertf(effect == EFFECT_FOCUS_ENERGY || effect == EFFECT_DOUBLE_POWER_ON_ARG_STATUS || MoveHasAdditionalEffect(moveId, MOVE_EFFECT_REMOVE_STATUS), "not a move with status: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.status;
 }
 
 static inline u32 GetMoveStatusOnStatChange(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    assertf(gMovesInfo[moveId].effect == EFFECT_STAT_CHANGE_ON_STATUS, "not a stat change on status move: %S", gMovesInfo[moveId].name);
+    assertf(gMovesInfo[moveId].effect == EFFECT_STAT_CHANGE_ON_STATUS, "not a stat change on status move: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.status;
 }
 
@@ -731,7 +722,7 @@ static inline u32 GetMoveEffectArg_MoveProperty(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
     enum BattleMoveEffects effect = gMovesInfo[moveId].effect;
-    assertf(effect == EFFECT_FIRST_TURN_ONLY || effect == EFFECT_HEAL_PULSE, "not a move with moveProperty: %S", gMovesInfo[moveId].name);
+    assertf(effect == EFFECT_FIRST_TURN_ONLY || effect == EFFECT_HEAL_PULSE, "not a move with moveProperty: %S", GetMoveName(moveId));
     return gMovesInfo[SanitizeMoveId(moveId)].argument.moveProperty;
 }
 
@@ -739,7 +730,7 @@ static inline enum HoldEffect GetMoveEffectArg_HoldEffect(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
     enum BattleMoveEffects effect = gMovesInfo[moveId].effect;
-    assertf(effect == EFFECT_CHANGE_TYPE_ON_ITEM, "not a move with a hold effect: %S", gMovesInfo[moveId].name);
+    assertf(effect == EFFECT_CHANGE_TYPE_ON_ITEM, "not a move with a hold effect: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.holdEffect;
 }
 
@@ -753,21 +744,21 @@ static inline enum Type GetMoveArgType(enum Move moveId)
          || effect == EFFECT_SUPER_EFFECTIVE_ON_ARG
          || effect == EFFECT_FAIL_IF_NOT_ARG_TYPE
          || effect == EFFECT_FLOWER_SHIELD
-         || effect == EFFECT_ROTOTILLER, "not a move with a type: %S", gMovesInfo[moveId].name);
+         || effect == EFFECT_ROTOTILLER, "not a move with a type: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.type;
 }
 
 static inline u32 GetMoveFixedHPDamage(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    assertf(gMovesInfo[moveId].effect == EFFECT_FIXED_HP_DAMAGE, "not a fixed-damage move: %S", gMovesInfo[moveId].name);
+    assertf(gMovesInfo[moveId].effect == EFFECT_FIXED_HP_DAMAGE, "not a fixed-damage move: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.fixedDamage;
 }
 
 static inline u32 GetMoveRecoil(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    assertf(gMovesInfo[moveId].effect == EFFECT_RECOIL, "not a recoil move: %S", gMovesInfo[moveId].name);
+    assertf(gMovesInfo[moveId].effect == EFFECT_RECOIL, "not a recoil move: %S", GetMoveName(moveId));
     return gMovesInfo[moveId].argument.recoilPercentage;
 }
 
@@ -795,26 +786,26 @@ static inline enum MoveEffect GetMoveNonVolatileStatus(enum Move move)
 static inline u32 GetMoveDamagePercentage(enum Move move)
 {
     move = SanitizeMoveId(move);
-    assertf(gMovesInfo[move].effect == EFFECT_FIXED_PERCENT_DAMAGE, "not a percentage-damage move: %S", gMovesInfo[move].name);
+    assertf(gMovesInfo[move].effect == EFFECT_FIXED_PERCENT_DAMAGE, "not a percentage-damage move: %S", GetMoveName(move));
     return gMovesInfo[move].argument.damagePercentage;
 }
 
 static inline enum Ability GetMoveOverwriteAbility(enum Move move)
 {
     move = SanitizeMoveId(move);
-    assertf(gMovesInfo[move].effect == EFFECT_OVERWRITE_ABILITY, "not a move that overwrites abilities: %S", gMovesInfo[move].name);
+    assertf(gMovesInfo[move].effect == EFFECT_OVERWRITE_ABILITY, "not a move that overwrites abilities: %S", GetMoveName(move));
     return gMovesInfo[move].argument.overwriteAbility;
 }
 
 static inline enum BattleWeather GetMoveWeatherType(enum Move move)
 {
-    assertf(gMovesInfo[move].effect == EFFECT_WEATHER || gMovesInfo[move].effect == EFFECT_WEATHER_AND_SWITCH, "not a move that sets weather: %S", gMovesInfo[move].name);
+    assertf(gMovesInfo[move].effect == EFFECT_WEATHER || gMovesInfo[move].effect == EFFECT_WEATHER_AND_SWITCH, "not a move that sets weather: %S", GetMoveName(move));
     return gMovesInfo[SanitizeMoveId(move)].argument.weatherType;
 }
 
 static inline enum BattleTerrain GetMoveTerrainType(enum Move move)
 {
-    assertf(gMovesInfo[move].effect == EFFECT_TERRAIN, "not a move that sets terrain: %S", gMovesInfo[move].name);
+    assertf(gMovesInfo[move].effect == EFFECT_TERRAIN, "not a move that sets terrain: %S", GetMoveName(move));
     return gMovesInfo[SanitizeMoveId(move)].argument.terrainType;
 }
 
@@ -846,7 +837,7 @@ static inline u32 GetMoveContestComboMoves(enum Move moveId, u32 comboMove)
 static inline const u8 *GetMoveAnimationScript(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    assertf(gMovesInfo[moveId].battleAnimScript, "No animation for %S", gMovesInfo[moveId].name)
+    assertf(gMovesInfo[moveId].battleAnimScript, "No animation for %S", GetMoveName(moveId))
     {
         return gMovesInfo[MOVE_NONE].battleAnimScript;
     }
@@ -856,7 +847,7 @@ static inline const u8 *GetMoveAnimationScript(enum Move moveId)
 static inline const u8 *GetMoveBattleScript(enum Move moveId)
 {
     moveId = SanitizeMoveId(moveId);
-    assertf(gBattleMoveEffects[GetMoveEffect(moveId)].battleScript, "No battle script for %S", gMovesInfo[moveId].name)
+    assertf(gBattleMoveEffects[GetMoveEffect(moveId)].battleScript, "No battle script for %S", GetMoveName(moveId))
     {
         return gBattleMoveEffects[EFFECT_PLACEHOLDER].battleScript;
     }

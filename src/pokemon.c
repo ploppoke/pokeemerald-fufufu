@@ -3220,6 +3220,23 @@ enum Ability GetSpeciesAbility(enum Species species, u8 slot)
     return gSpeciesInfo[SanitizeSpeciesId(species)].abilities[slot];
 }
 
+static inline enum Ability SanitizeAbilityId(enum Ability ability)
+{
+    if (ability >= ABILITIES_COUNT)
+        return ABILITY_NONE;
+    return ability;
+}
+
+const u8 *GetAbilityName(enum Ability ability)
+{
+    return gAbilitiesInfo[SanitizeAbilityId(ability)].name;
+}
+
+const u8 *GetAbilityDescription(enum Ability ability)
+{
+    return gAbilitiesInfo[SanitizeAbilityId(ability)].description;
+}
+
 u32 GetSpeciesBaseHP(enum Species species)
 {
     return gSpeciesInfo[SanitizeSpeciesId(species)].baseHP;

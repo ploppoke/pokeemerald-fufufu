@@ -171,12 +171,12 @@ u16 AiDistill_EstimateCanonicalStat(u16 species, u8 level, u8 statIndex, u8 spre
 
     switch (statIndex)
     {
-    case 0: base = gSpeciesInfo[species].baseAttack; break;
-    case 1: base = gSpeciesInfo[species].baseDefense; break;
-    case 2: base = gSpeciesInfo[species].baseSpeed; break;
-    case 3: base = gSpeciesInfo[species].baseSpAttack; break;
-    case 4: base = gSpeciesInfo[species].baseSpDefense; break;
-    default: base = gSpeciesInfo[species].baseHP; break;
+    case 0: base = GetSpeciesBaseAttack(species); break;
+    case 1: base = GetSpeciesBaseDefense(species); break;
+    case 2: base = GetSpeciesBaseSpeed(species); break;
+    case 3: base = GetSpeciesBaseSpAttack(species); break;
+    case 4: base = GetSpeciesBaseSpDefense(species); break;
+    default: base = GetSpeciesBaseHP(species); break;
     }
 
     if (spreadKind == 0) // Canonical standard spread (252 Spe, split Atk/SpA, 0 Def/SpD)
@@ -197,12 +197,12 @@ u16 AiDistill_EstimateCanonicalStat(u16 species, u8 level, u8 statIndex, u8 spre
             ev4 = 63;
             naturePct = 110;
         }
-        else if (statIndex == 0 && gSpeciesInfo[species].baseAttack >= gSpeciesInfo[species].baseSpAttack)
+        else if (statIndex == 0 && GetSpeciesBaseAttack(species) >= GetSpeciesBaseSpAttack(species))
         {
             ev4 = 63;
             naturePct = 105;
         }
-        else if (statIndex == 3 && gSpeciesInfo[species].baseSpAttack > gSpeciesInfo[species].baseAttack)
+        else if (statIndex == 3 && GetSpeciesBaseSpAttack(species) > GetSpeciesBaseAttack(species))
         {
             ev4 = 63;
             naturePct = 105;

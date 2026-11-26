@@ -56,8 +56,12 @@ endif
 ifeq (debug,$(MAKECMDGOALS))
   DEBUG := 1
 endif
-ifneq (,$(filter release tidyrelease,$(MAKECMDGOALS)))
+ifneq (,$(filter release tidyrelease obfuscate-release obfuscated-release release-obfuscate,$(MAKECMDGOALS)))
   RELEASE := 1
+endif
+ifneq (,$(filter obfuscate obfuscated obfuscate-release obfuscated-release release-obfuscate,$(MAKECMDGOALS)))
+  USE_CLANG := 1
+  OBFUSCATE := 1
 endif
 
 include config.mk
@@ -181,7 +185,8 @@ OMVLL_CONFIG   ?= $(abspath ../gba-omvll/omvll/gba_omvll.py)
 PICOLIBC_DIR   ?= $(LLVM_PREFIX)/picolibc
 BUILTINS_LIB   ?= $(LLVM_PREFIX)/builtins/libclang_rt.builtins-armv4t.a
 OBFUSCATE      ?= 0
-OBFUSCATE_SRCS ?=
+DEFAULT_OBFUSCATE_SRCS := src/random.c src/util.c src/battle_message.c src/map_name_popup.c src/pokemon.c src/move.c src/item.c
+OBFUSCATE_SRCS ?= $(DEFAULT_OBFUSCATE_SRCS)
 CLANG_TARGET   := --target=armv4t-none-eabi -mcpu=arm7tdmi -march=armv4t -mthumb -mabi=apcs-gnu
 CLANGFLAGS     = $(CLANG_TARGET) -O$(O_LEVEL) -std=gnu17 -w -fno-strict-aliasing -ffreestanding -fno-addrsig
 C_TOOLCHAIN    := $(if $(filter 1,$(USE_CLANG)),clang,gcc)
@@ -324,7 +329,7 @@ MAKEFLAGS += --no-print-directory
 .DELETE_ON_ERROR:
 
 RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidycheck tidyrelease generated clean-generated clean-teachables clean-teachables_intermediates
-.PHONY: all rom agbcc modern compare check debug release
+.PHONY: all rom agbcc modern compare check debug release obfuscate obfuscated obfuscate-release obfuscated-release release-obfuscate
 .PHONY: $(RULES_NO_SCAN)
 
 infoshell = $(foreach line, $(shell $1 | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
@@ -394,6 +399,11 @@ modern: all
 compare: all
 debug: all
 release: all
+obfuscate: all
+obfuscated: all
+obfuscate-release: all
+obfuscated-release: all
+release-obfuscate: all
 # Uncomment the next line, and then comment the 4 lines after it to reenable agbcc.
 #agbcc: all
 agbcc:

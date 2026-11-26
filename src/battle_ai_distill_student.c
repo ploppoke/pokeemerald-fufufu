@@ -953,7 +953,7 @@ static void NdEvalBenchCandidate(u8 slot)
         s32 hazPct = (s32)be->hazardDmg * 100 / (s32)maxHp;
         s32 score  = (outPct - inPct) - hazPct + (be->wins1v1 ? 45 : -25) + (be->fasterThanFoe ? 18 : -10);
 
-        if (ab == ABILITY_INTIMIDATE && gSpeciesInfo[foeObs->species].baseAttack >= gSpeciesInfo[foeObs->species].baseSpAttack)
+        if (ab == ABILITY_INTIMIDATE && GetSpeciesBaseAttack(foeObs->species) >= GetSpeciesBaseSpAttack(foeObs->species))
             score += 22;
         if (ab == ABILITY_SHADOW_TAG || ab == ABILITY_ARENA_TRAP || ab == ABILITY_MAGNET_PULL)
             score += 25;

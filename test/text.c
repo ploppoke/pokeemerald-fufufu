@@ -125,13 +125,13 @@ TEST("Item names fit on Bag Screen (list)")
     enum Item item = ITEM_NONE;
     for (i = 1; i < ITEMS_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemName(i)) { item = i; }
     }
-    //DebugPrintf("Item %d: %S", GetStringWidth(fontId, gItemsInfo[item].name, 0), gItemsInfo[item].name);
+    //DebugPrintf("Item %d: %S", GetStringWidth(fontId, GetItemName(item), 0), GetItemName(item));
     if (gItemsInfo[item].pocket == POCKET_TM_HM || gItemsInfo[item].pocket == POCKET_BERRIES)
-        EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), tmHmBerryWidthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetItemName(item), 0), tmHmBerryWidthPx);
     else
-        EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), restWidthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetItemName(item), 0), restWidthPx);
 }
 
 TEST("Item plural names fit on Bag Screen (left box)")
@@ -143,7 +143,7 @@ TEST("Item plural names fit on Bag Screen (left box)")
     u8 pluralName[ITEM_NAME_PLURAL_LENGTH + 1];
     for (i = 1; i < ITEMS_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemName(i)) { item = i; }
     }
     CopyItemNameHandlePlural(item, pluralName, 2);
     EXPECT_LE(GetStringWidth(fontId, pluralName, 0), widthPx);
@@ -156,9 +156,9 @@ TEST("Item names fit on PC Storage (list)")
     enum Item item = ITEM_NONE;
     for (i = 1; i < ITEMS_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemName(i)) { item = i; }
     }
-    EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetItemName(item), 0), widthPx);
 }
 
 TEST("Item plural names fit on PC storage (left box)")
@@ -170,7 +170,7 @@ TEST("Item plural names fit on PC storage (left box)")
     u8 pluralName[ITEM_NAME_PLURAL_LENGTH + 1];
     for (i = 1; i < ITEMS_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemName(i)) { item = i; }
     }
     CopyItemNameHandlePlural(item, pluralName, 2);
     EXPECT_LE(GetStringWidth(fontId, pluralName, 0), widthPx);
@@ -184,7 +184,7 @@ TEST("Item names fit on Pokemon Storage System")
     for (i = 1; i < ITEMS_COUNT; i++)
     {
         if (gItemsInfo[i].importance) continue;
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemName(i)) { item = i; }
     }
     // All items explicitly listed here are too big to fit.
     switch (item)
@@ -195,10 +195,10 @@ TEST("Item names fit on Pokemon Storage System")
     case ITEM_UNREMARKABLE_TEACUP:
     case ITEM_MASTERPIECE_TEACUP:
     case ITEM_TWICE_SPICED_RADISH:
-        EXPECT_GT(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+        EXPECT_GT(GetStringWidth(fontId, GetItemName(item), 0), widthPx);
         break;
     default:
-        EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetItemName(item), 0), widthPx);
         break;
     }
 }
@@ -211,16 +211,16 @@ TEST("Item names fit on Pokemon Summary Screen")
     for (i = 1; i < ITEMS_COUNT; i++)
     {
         if (gItemsInfo[i].importance) continue;
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemName(i)) { item = i; }
     }
     // All items explicitly listed here are too big to fit.
     switch (item)
     {
     case ITEM_UNREMARKABLE_TEACUP:
-        EXPECT_GT(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+        EXPECT_GT(GetStringWidth(fontId, GetItemName(item), 0), widthPx);
         break;
     default:
-        EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetItemName(item), 0), widthPx);
         break;
     }
 }
@@ -232,9 +232,9 @@ TEST("Item names fit on Shop Screen")
     enum Item item = ITEM_NONE;
     for (i = 1; i < ITEMS_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].name) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemName(i)) { item = i; }
     }
-    EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].name, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetItemName(item), 0), widthPx);
 }
 
 TEST("Item descriptions fit on Bag and Shop Screen")
@@ -244,9 +244,9 @@ TEST("Item descriptions fit on Bag and Shop Screen")
     enum Item item = ITEM_NONE;
     for (i = 1; i < ITEMS_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gItemsInfo[i].description) { item = i; }
+        PARAMETRIZE_LABEL("%S", GetItemDescription(i)) { item = i; }
     }
-    EXPECT_LE(GetStringWidth(fontId, gItemsInfo[item].description, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetItemDescription(item), 0), widthPx);
 }
 
 TEST("Species names fit on Battle Screen HP box")
@@ -260,13 +260,13 @@ TEST("Species names fit on Battle Screen HP box")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
     if (gSpeciesInfo[i].genderRatio != MON_GENDERLESS)
-        EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0) - genderWidthPx, widthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0) - genderWidthPx, widthPx);
     else
-        EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Party Screen")
@@ -278,10 +278,10 @@ TEST("Species names fit on Party Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Pokemon Summary Screen")
@@ -293,10 +293,10 @@ TEST("Species names fit on Pokemon Summary Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Pokedex Screen")
@@ -308,10 +308,10 @@ TEST("Species names fit on Pokedex Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Pokedex Screen - Cries")
@@ -323,10 +323,10 @@ TEST("Species names fit on Pokedex Screen - Cries")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Pokemon Storage System")
@@ -337,11 +337,11 @@ TEST("Species names fit on Pokemon Storage System")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(FONT_NARROWER, gSpeciesInfo[species].speciesName, 0), 66);
-    EXPECT_LE(GetStringWidth(FONT_SHORT_NARROWER, gSpeciesInfo[species].speciesName, 0), 60);
+    EXPECT_LE(GetStringWidth(FONT_NARROWER, GetSpeciesName(species), 0), 66);
+    EXPECT_LE(GetStringWidth(FONT_SHORT_NARROWER, GetSpeciesName(species), 0), 60);
 }
 
 TEST("Species names fit on Contest Screen")
@@ -353,10 +353,10 @@ TEST("Species names fit on Contest Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Contest Screen - Rankings")
@@ -368,10 +368,10 @@ TEST("Species names fit on Contest Screen - Rankings")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Battle Dome Screen")
@@ -383,10 +383,10 @@ TEST("Species names fit on Battle Dome Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Hall of Fame")
@@ -398,10 +398,10 @@ TEST("Species names fit on Hall of Fame")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Naming Screen")
@@ -413,10 +413,10 @@ TEST("Species names fit on Naming Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on PokeNav Condition Screen")
@@ -428,10 +428,10 @@ TEST("Species names fit on PokeNav Condition Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on PokeNav Condition Search Screen")
@@ -443,10 +443,10 @@ TEST("Species names fit on PokeNav Condition Search Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on PokeNav Ribbon Screen")
@@ -458,10 +458,10 @@ TEST("Species names fit on PokeNav Ribbon Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on PokeNav Ribbon List Screen")
@@ -473,10 +473,10 @@ TEST("Species names fit on PokeNav Ribbon List Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species names fit on Battle Screen HP box for vanilla mons with the default font")
@@ -490,13 +490,13 @@ TEST("Species names fit on Battle Screen HP box for vanilla mons with the defaul
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesName(i)) { species = i; }
         }
     }
     if (gSpeciesInfo[i].genderRatio != MON_GENDERLESS)
-        EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0) - genderWidthPx, widthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0) - genderWidthPx, widthPx);
     else
-        EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].speciesName, 0), widthPx);
+        EXPECT_LE(GetStringWidth(fontId, GetSpeciesName(species), 0), widthPx);
 }
 
 TEST("Species dex entries fit on Pokedex Screen")
@@ -508,10 +508,10 @@ TEST("Species dex entries fit on Pokedex Screen")
     {
         if (IsSpeciesEnabled(i))
         {
-            PARAMETRIZE_LABEL("%S", gSpeciesInfo[i].description) { species = i; }
+            PARAMETRIZE_LABEL("%S", GetSpeciesPokedexDescription(i)) { species = i; }
         }
     }
-    EXPECT_LE(GetStringWidth(fontId, gSpeciesInfo[species].description, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetSpeciesPokedexDescription(species), 0), widthPx);
 }
 
 TEST("Ability names fit on Pokemon Summary Screen")
@@ -521,9 +521,9 @@ TEST("Ability names fit on Pokemon Summary Screen")
     enum Ability ability = ABILITY_NONE;
     for (i = 1; i < ABILITIES_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gAbilitiesInfo[i].name) { ability = i; }
+        PARAMETRIZE_LABEL("%S", GetAbilityName(i)) { ability = i; }
     }
-    EXPECT_LE(GetStringWidth(fontId, gAbilitiesInfo[ability].name, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetAbilityName(ability), 0), widthPx);
 }
 
 TEST("Ability names fit on Ability Pop-Up")
@@ -533,9 +533,9 @@ TEST("Ability names fit on Ability Pop-Up")
     enum Ability ability = ABILITY_NONE;
     for (i = 1; i < ABILITIES_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gAbilitiesInfo[i].name) { ability = i; }
+        PARAMETRIZE_LABEL("%S", GetAbilityName(i)) { ability = i; }
     }
-    EXPECT_LE(GetStringWidth(fontId, gAbilitiesInfo[ability].name, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetAbilityName(ability), 0), widthPx);
 }
 
 TEST("Ability descriptions fit on Pokemon Summary Screen")
@@ -545,9 +545,9 @@ TEST("Ability descriptions fit on Pokemon Summary Screen")
     enum Ability ability = ABILITY_NONE;
     for (i = 1; i < ABILITIES_COUNT; i++)
     {
-        PARAMETRIZE_LABEL("%S", gAbilitiesInfo[i].description) { ability = i; }
+        PARAMETRIZE_LABEL("%S", GetAbilityDescription(i)) { ability = i; }
     }
-    EXPECT_LE(GetStringWidth(fontId, gAbilitiesInfo[ability].description, 0), widthPx);
+    EXPECT_LE(GetStringWidth(fontId, GetAbilityDescription(ability), 0), widthPx);
 }
 
 TEST("Type names fit on Battle Screen")

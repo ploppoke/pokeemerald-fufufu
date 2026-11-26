@@ -2,11 +2,12 @@
 
 O-MVLL is an LLVM IR pass plugin. This fork uses the GBA port to make selected C translation units harder to read in a disassembler. The supplied policy does not flatten control flow or protect the whole ROM. Unselected C files, hand-written assembly, and separately built assets never go through the plugin.
 
-Scope matters when reading the results: only code and eligible literals in the files passed in `OBFUSCATE_SRCS` are transformed. Everything else is linked as before, so the ROM as a whole is not encrypted or hidden. The local string decoder and its keys are build artifacts, not secrets; recovering them does not require breaking the rest of the image.
+Scope matters when reading the results: only code, eligible literals, and the selected table fields in the files passed in `OBFUSCATE_SRCS` are transformed. Everything else is linked as before, so the ROM as a whole is not encrypted or hidden. The local string decoder and its keys are build artifacts, not secrets; recovering them does not require breaking the rest of the image.
 
 The supplied `gba_omvll.py` policy excludes `AgbMain` and `IntrMain` and enables:
 
 - `StringEncOptLocal()` — encodes eligible C strings and marked charmap byte arrays, then decodes them at their use sites. The policy does not request global decoding: startup (`src/crt0.s`) does not run `.init_array` constructors.
+- `omvll.config.encrypt_tables` — encrypts selected fields of the four Pokémon data tables at compile time and decrypts them in the getters that read them. See [Encrypting the data tables](#encrypting-the-data-tables).
 - `OpaqueConstantsBool(True)` — replaces eligible constants with expressions that reconstruct their values at runtime.
 - `ArithmeticOpt(2)` — rewrites eligible operations into equivalent mixed Boolean-arithmetic expressions, with two rounds configured.
 - `BasicBlockSplitWithProbability(20)` — selects basic-block splits with a 20% probability.
@@ -166,6 +167,87 @@ Compare images built from the same source revision; unrelated layout or source c
 
 For changes that belong in source, [PKA](https://github.com/ploppoke/PatchouliKnowledgeAdvance) (`pka`) stages guarded edits in a copy of a Git-pinned decomp checkout, rebuilds with plain Clang rather than O-MVLL, and verifies the rebuilt ROM; it does not patch the built image.
 
+## Encrypting the data tables
+
+`StringEncOptLocal` only reaches literals that a translation unit owns. The larger plaintext reserve is the game data: `gSpeciesInfo`, `gAbilitiesInfo`, `gMovesInfo`, and `gItemsInfo` carry every species, ability, move, and item name and description, plus base stats, prices, heights, and weights, with no obfuscation at all.
+
+`omvll.config.encrypt_tables` in `omvll/gba_omvll.py` encrypts selected fields of those four tables at compile time and decrypts them where they are read. Each field is named by byte offset and size, and a per-field key is mixed into a per-element mask:
+
+| kind | example fields | compiled as |
+| --- | --- | --- |
+| `scalar` | `baseHP`, `price`, `height`, `flingPower` | per-load XOR with an inline mask; no helper |
+| `inline_string` | `speciesName`, `categoryName`, ability `name` | 13–17 byte copy into a RAM ring buffer |
+| `pointer_string` | move/item/ability `name`, every `description` | 32–256 byte copy into a RAM ring buffer |
+
+The initializer is encrypted, so the ROM does not contain the plain bytes. Decryption happens at each load. Ring buffers and their indices go to `.sbss` through `ring_section` and `local_decode_section`, so IWRAM is untouched.
+
+Because decryption is attached to loads inside the table's own translation unit, all access has to go through that unit. This fork replaced scattered `gMovesInfo[id].name` and `gSpeciesInfo[id].baseHP` reads with `GetMoveName()`, `GetSpeciesBaseHP()`, and the matching getters for the other three tables. **A new direct read of an encrypted field in another file returns ciphertext** — add it to the table's translation unit as a getter instead.
+
+The table pass is on by default: `make obfuscate` and `make obfuscate-release` select the four-file demo set plus `src/pokemon.c`, `src/move.c`, and `src/item.c` (see `DEFAULT_OBFUSCATE_SRCS`). Set `OBFUSCATE_SRCS` explicitly to override, and omit those three files to leave the tables readable.
+
+### Static result
+
+Release build, plain versus encrypted, counting byte patterns over the whole image:
+
+| probe | plain ROM | encrypted ROM |
+| --- | ---: | ---: |
+| non-zero 6-byte base-stat vectors identical in `gSpeciesInfo` | 1,571 of 1,571 | 0 of 1,571 |
+| Bulbasaur stats `45 49 49 45 65 65` | 1 | 0 |
+| Charizard stats `78 84 78 100 109 85` | 3 | 0 |
+| species name `Bulbasaur` | 1 | 0 |
+| species name `Charizard` | 4 | 0 |
+| category name `Flame` | 9 | 0 |
+| ability name `Static` | 1 | 0 |
+| move name `Thunderbolt` | 4 | 0 |
+| item name `Poké Ball` | 1 | 0 |
+| ability description `Summons rain in battle.` | 1 | 0 |
+| move description `Pounds the foe with…` | 1 | 0 |
+
+Both debug and release pairs give the same 0-of-1,571 result. To re-run the base-stat check, read the `gSpeciesInfo` symbol from each ELF and compare stride-264 entries:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+plain = Path("build/obfuscation-smoke/plain-release/pokeemerald-release.gba").read_bytes()
+obf   = Path("build/obfuscation-smoke/omvll-release/pokeemerald-release.gba").read_bytes()
+# gSpeciesInfo base address from arm-none-eabi-nm, minus the 0x08000000 ROM base
+for species, stats in ((1, bytes.fromhex("2d31312d4141")),      # Bulbasaur
+                       (6, bytes.fromhex("4e544e646d55"))):     # Charizard
+    print(species, plain.count(stats), obf.count(stats))
+PY
+```
+
+### Runtime result
+
+A headless libmGBA probe boots each ROM for 600 frames, then calls the getter with interrupts and DMA disabled and stops at a sentinel return address. Because the getters are linked in both images, plain and encrypted runs are called at the same source-level function.
+
+Both images return identical, correct game text: `Pikachu` for species 19, `Static` for ability 9, `Thunderbolt` for move 55, `Poké Ball` for item 1, and the Thunderbolt description, byte-for-byte including the `FF` terminator and the `1B` (`é`) in `Poké Ball`. Base HP reads 35 in both.
+
+### Cost
+
+| | plain | encrypted | delta |
+| --- | ---: | ---: | ---: |
+| ROM used by `ld` | 26,818,696 | 26,890,544 | +71,848 (+0.27%) |
+| EWRAM | 229,184 | 233,309 | +4,125 |
+| IWRAM | 28,356 | 28,356 | 0 |
+
+The 4,125 EWRAM bytes are ten decode ring buffers (4,056 bytes of data) plus their indices and alignment. Cycle counts below are `ARMCore::cycles` deltas from the same probe, per call, with one frame equal to 280,896 cycles:
+
+| getter | field | plain | encrypted | delta | share of a frame |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `GetSpeciesBaseHP` | scalar `u8` | 144 | 441 | +297 | 0.16% |
+| `GetSpeciesName` | inline 13 B | 152 | 2,501 | +2,349 | 0.89% |
+| `GetAbilityName` | inline 17 B | 37 | 2,414 | +2,377 | 0.86% |
+| `GetMoveName` | pointer 32 B | 53 | 2,950 | +2,897 | 1.05% |
+| `GetItemName` | pointer 32 B | 57 | 2,255 | +2,198 | 0.80% |
+| `GetItemDescription` | pointer 160 B | 57 | 8,536 | +8,479 | 3.04% |
+| `GetMoveDescription` | pointer 160 B | 55 | 11,991 | +11,936 | 4.27% |
+| `GetSpeciesPokedexDescription` | pointer 256 B | 158 | 27,622 | +27,464 | 9.84% |
+
+A string getter decodes its whole configured `size` on every call, not just up to the terminator, so cost tracks `size` and not the string length. That is deliberate: a caller that copies the full field sees the same bytes as before. It also means a per-frame descriptor read is expensive — one Pokédex description per frame spends about 10% of the frame. Name getters cost about 1%, and the scalar mask is free at that scale. Measure your own call sites before extending the encrypted set to more tables, and shrink `size` if your longest description is shorter.
+
+The numbers come from a libmGBA probe; mGBA is not a cycle-accurate ARM7TDMI, so treat the ratios as the useful part and re-measure on hardware for a shipping budget.
+
 ## Choosing files and measuring cost
 
 Start with one or two self-contained, non-critical C files and expand only after testing them. The four files above are a demonstration, not a recommendation to obfuscate every hot path. Avoid starting with startup, interrupt, flash/save, timing-sensitive, or inline-assembly-heavy code.
@@ -174,7 +256,7 @@ Code size, stack use, and runtime overhead depend on what each pass finds in the
 
 ## Limitations
 
-This is not anti-debugging, anti-tamper, or a way to keep secrets. Only the selected translation units are transformed; unselected code and data, including in-game text, scripts, graphics, maps, and audio, are left as they were, and [gba-tools](https://github.com/ploppoke/gba-tools) can read the remaining text directly. The local decoder and the data it produces can be recovered at runtime. String keys and randomized choices are build artifacts, not secrets or a guarantee that each rebuild differs. Other translation units can retain copies of strings, and retained `.i` and `.s` files can expose plaintext or make the transformation easier to reverse. Symbols and linker maps expose code layout. Do not distribute intermediate `.i` or `.s` files or sensitive ELF/map files.
+This is not anti-debugging, anti-tamper, or a way to keep secrets. Only the selected translation units are transformed; unselected code and data, including in-game text, scripts, graphics, maps, and audio, are left as they were, and [gba-tools](https://github.com/ploppoke/gba-tools) can read the remaining text directly. The local decoder and the data it produces can be recovered at runtime. String keys and randomized choices are build artifacts, not secrets or a guarantee that each rebuild differs. Other translation units can retain copies of strings, and retained `.i` and `.s` files can expose plaintext or make the transformation easier to reverse. Symbols and linker maps expose code layout. Encrypting the tables raises the effort of finding a species, move, item, or ability by its bytes, and nothing more: the mask, the keys, and the getters that undo them are all in the image, and a debugger that watches a getter return sees plaintext. Do not distribute intermediate `.i` or `.s` files or unstripped ELFs.
 
 ## Troubleshooting
 

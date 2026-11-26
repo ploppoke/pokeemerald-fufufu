@@ -108,7 +108,7 @@ static void HandleSetEffectAbsorb(struct BattleCalcValues *cv, struct SetEffect 
     {
         u32 absorbPercentage = se->additionalEffect->argument.absorbPercentage;
 
-        assertf(absorbPercentage != 0, "Missing absorb percentage for %S", gMovesInfo[cv->move].name)
+        assertf(absorbPercentage != 0, "Missing absorb percentage for %S", GetMoveName(cv->move))
         {
             return;
         }
@@ -146,7 +146,7 @@ static void HandleSetEffectRandomFromList(struct BattleCalcValues *cv, struct Se
         validEffectCount++;
     }
 
-    assertf(validEffectCount != 0, "Missing or empty randomMoveEffects array for move %S", gMovesInfo[gCurrentMove].name)
+    assertf(validEffectCount != 0, "Missing or empty randomMoveEffects array for move %S", GetMoveName(gCurrentMove))
     {
         return;
     }

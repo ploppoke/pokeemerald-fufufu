@@ -715,11 +715,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -803,11 +803,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -891,11 +891,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -979,11 +979,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -1067,11 +1067,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -1155,11 +1155,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -1243,11 +1243,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -1331,11 +1331,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }
@@ -1420,11 +1420,11 @@ DOUBLE_BATTLE_TEST("Sheer Force only boosts the damage of moves it's supposed to
     } THEN {
         if (IsMoveSheerForceBoosted(move)) {
             if (!(damage1 > damage2))
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_GT(damage1, damage2);
         } else {
             if (damage1 != damage2)
-                DebugPrintf("Move that failed: %S", gMovesInfo[move].name);
+                DebugPrintf("Move that failed: %S", GetMoveName(move));
             EXPECT_EQ(damage2, damage1);
         }
     }

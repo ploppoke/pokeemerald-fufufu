@@ -13,7 +13,7 @@ TEST("Form species ID tables are shared between all forms")
     {
         if (gSpeciesInfo[i].formSpeciesIdTable)
         {
-            PARAMETRIZE_LABEL("ID:%d - %S", i, gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("ID:%d - %S", i, GetSpeciesName(i)) { species = i; }
         }
     }
 
@@ -34,7 +34,7 @@ TEST("Form species ID tables fit within RANDOM_MON_MAX_FORMS")
     for (enum Species i = SPECIES_NONE; i < NUM_SPECIES; i++)
     {
         if (gSpeciesInfo[i].formSpeciesIdTable)
-            PARAMETRIZE_LABEL("ID:%d - %S", i, gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("ID:%d - %S", i, GetSpeciesName(i)) { species = i; }
     }
 
     formSpeciesIdTable = gSpeciesInfo[species].formSpeciesIdTable;
@@ -54,7 +54,7 @@ TEST("Form change tables contain only forms in the form species ID table")
     {
         if (gSpeciesInfo[i].formChangeTable)
         {
-            PARAMETRIZE_LABEL("ID:%d - %S", i, gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("ID:%d - %S", i, GetSpeciesName(i)) { species = i; }
         }
     }
 
@@ -90,7 +90,7 @@ TEST("Forms have the appropriate species form changes")
             || gSpeciesInfo[i].isUltraBurst
             || gSpeciesInfo[i].isPrimalReversion)
         {
-            PARAMETRIZE_LABEL("ID:%d - %S", i, gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("ID:%d - %S", i, GetSpeciesName(i)) { species = i; }
         }
     }
     bool32 hasBattleEnd = FALSE, hasFaint = FALSE;
@@ -129,7 +129,7 @@ TEST("Form change targets have the appropriate species flags")
     {
         if (gSpeciesInfo[i].formChangeTable)
         {
-            PARAMETRIZE_LABEL("ID:%d - %S", i, gSpeciesInfo[i].speciesName) { species = i; }
+            PARAMETRIZE_LABEL("ID:%d - %S", i, GetSpeciesName(i)) { species = i; }
         }
     }
 
@@ -201,8 +201,6 @@ TEST("No species has two evolutions that use the evolution tracker")
     EXPECT(evolutionTrackerEvolutions < 2);
 }
 
-extern const u8 gFallbackPokedexText[];
-
 TEST("Every species has a description")
 {
     enum Species species = SPECIES_NONE;
@@ -212,5 +210,5 @@ TEST("Every species has a description")
             PARAMETRIZE_LABEL("ID:%d - %S", i, GetSpeciesName(i)) { species = i; }
     }
 
-    EXPECT_NE(StringCompare(GetSpeciesPokedexDescription(species), gFallbackPokedexText), 0);
+    EXPECT_NE(StringCompare(GetSpeciesPokedexDescription(species), GetSpeciesPokedexDescription(SPECIES_NONE)), 0);
 }
