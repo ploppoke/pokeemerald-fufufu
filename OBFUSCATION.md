@@ -223,6 +223,8 @@ A headless libmGBA probe boots each ROM for 600 frames, then calls the getter wi
 
 Both images return identical, correct game text: `Pikachu` for species 19, `Static` for ability 9, `Thunderbolt` for move 55, `Poké Ball` for item 1, and the Thunderbolt description, byte-for-byte including the `FF` terminator and the `1B` (`é`) in `Poké Ball`. Base HP reads 35 in both.
 
+Both release images also boot through the title screen: at frame 4200 they show the same Pokémon Emerald screen, with the encrypted image about one fade phase behind at frame 3600, where it is still white. A blank frame at a fixed frame number is a phase difference, not a hang; capture a later frame before concluding anything.
+
 ### Cost
 
 | | plain | encrypted | delta |
