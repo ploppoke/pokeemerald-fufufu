@@ -254,7 +254,7 @@ WILD_BATTLE_TEST("Capture: ball data is properly set in captured pokemon")
 
     GIVEN {
         PLAYER(SPECIES_WOBBUFFET);
-        OPPONENT(SPECIES_WOBBUFFET);
+        OPPONENT(SPECIES_WOBBUFFET) { Level(25); } // Below the first badge penalty threshold.
     } WHEN {
         TURN { USE_ITEM(player, item, WITH_RNG(RNG_BALLTHROW_SHAKE, 0)); }
     } SCENE {
