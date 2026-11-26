@@ -77,7 +77,7 @@ static const char *BattlerIdentifier(enum BattlerId battlerId);
 
 NAKED static void InvokeSingleTestFunctionWithStack(void *results, u32 i, struct BattlePokemon *player, struct BattlePokemon *opponent, SingleBattleTestFunction function, void *stack)
 {
-    asm("push {r4-r6,lr}\n\
+    asm_unified("push {r4-r6,lr}\n\
          ldr r4, [sp, #16] @ function\n\
          ldr r5, [sp, #20] @ stack\n\
          mov r6, sp\n\
@@ -97,13 +97,13 @@ NAKED static void InvokeSingleTestFunctionWithStack(void *results, u32 i, struct
 
 NAKED static void InvokeDoubleTestFunctionWithStack(void *results, u32 i, struct BattlePokemon *playerLeft, struct BattlePokemon *opponentLeft, struct BattlePokemon *playerRight, struct BattlePokemon *opponentRight, DoubleBattleTestFunction function, void *stack)
 {
-    asm("push {r4-r7,lr}\n\
+    asm_unified("push {r4-r7,lr}\n\
          ldr r4, [sp, #28] @ function\n\
          ldr r5, [sp, #32] @ stack\n\
          mov r6, sp\n\
          mov sp, r5\n\
          push {r6}\n\
-         add r6, #20\n\
+         adds r6, #20\n\
          ldmia r6, {r6, r7} @ playerRight, opponentRight\n\
          push {r6, r7}\n\
          ldr r6, =DoubleRestoreSP + 1\n\
@@ -121,13 +121,13 @@ NAKED static void InvokeDoubleTestFunctionWithStack(void *results, u32 i, struct
 
 NAKED static void InvokeMultiTestFunctionWithStack(void *results, u32 i, struct BattlePokemon *playerLeft, struct BattlePokemon *opponentLeft, struct BattlePokemon *playerRight, struct BattlePokemon *opponentRight, MultiBattleTestFunction function, void *stack)
 {
-    asm("push {r4-r7,lr}\n\
+    asm_unified("push {r4-r7,lr}\n\
          ldr r4, [sp, #28] @ function\n\
          ldr r5, [sp, #32] @ stack\n\
          mov r6, sp\n\
          mov sp, r5\n\
          push {r6}\n\
-         add r6, #20\n\
+         adds r6, #20\n\
          ldmia r6, {r6, r7} @ playerRight, opponentRight\n\
          push {r6, r7}\n\
          ldr r6, =MultiRestoreSP + 1\n\
@@ -145,13 +145,13 @@ NAKED static void InvokeMultiTestFunctionWithStack(void *results, u32 i, struct 
 
 NAKED static void InvokeTwoVsOneTestFunctionWithStack(void *results, u32 i, struct BattlePokemon *playerLeft, struct BattlePokemon *opponentLeft, struct BattlePokemon *playerRight, struct BattlePokemon *opponentRight, TwoVsOneBattleTestFunction function, void *stack)
 {
-    asm("push {r4-r7,lr}\n\
+    asm_unified("push {r4-r7,lr}\n\
          ldr r4, [sp, #28] @ function\n\
          ldr r5, [sp, #32] @ stack\n\
          mov r6, sp\n\
          mov sp, r5\n\
          push {r6}\n\
-         add r6, #20\n\
+         adds r6, #20\n\
          ldmia r6, {r6, r7} @ playerRight, opponentRight\n\
          push {r6, r7}\n\
          ldr r6, =TwoVsOneRestoreSP + 1\n\
@@ -169,13 +169,13 @@ NAKED static void InvokeTwoVsOneTestFunctionWithStack(void *results, u32 i, stru
 
 NAKED static void InvokeOneVsTwoTestFunctionWithStack(void *results, u32 i, struct BattlePokemon *playerLeft, struct BattlePokemon *opponentLeft, struct BattlePokemon *playerRight, struct BattlePokemon *opponentRight, OneVsTwoBattleTestFunction function, void *stack)
 {
-    asm("push {r4-r7,lr}\n\
+    asm_unified("push {r4-r7,lr}\n\
          ldr r4, [sp, #28] @ function\n\
          ldr r5, [sp, #32] @ stack\n\
          mov r6, sp\n\
          mov sp, r5\n\
          push {r6}\n\
-         add r6, #20\n\
+         adds r6, #20\n\
          ldmia r6, {r6, r7} @ playerRight, opponentRight\n\
          push {r6, r7}\n\
          ldr r6, =OneVsTwoRestoreSP + 1\n\

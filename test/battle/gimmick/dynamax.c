@@ -121,11 +121,11 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamax expires after three turns", u16 hp)
     }
 }
 
-SINGLE_BATTLE_TEST("Dynamax: Dynamax expires after three turns and correctly converts HP according to Dynamax Level")
+SINGLE_BATTLE_TEST("Dynamax: Dynamax expires after three turns and correctly converts HP according to Dynamax Level", u16 capturedHP, s16 capturedDamage)
 {
     u32 dynamaxLevel, dynamax;
-    u16 capturedHP, finalHP;
-    s16 capturedDamage;
+    u16 finalHP;
+    // Parameter 0 measures the damage without Dynamax for the HP bound below.
     PARAMETRIZE { dynamaxLevel = 0; dynamax = GIMMICK_NONE; }
     PARAMETRIZE { dynamaxLevel = 0; dynamax = GIMMICK_DYNAMAX; }
     PARAMETRIZE { dynamaxLevel = 1; dynamax = GIMMICK_DYNAMAX; }
@@ -150,17 +150,17 @@ SINGLE_BATTLE_TEST("Dynamax: Dynamax expires after three turns and correctly con
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_DYNAMAX_GROWTH, player);
         ANIMATION(ANIM_TYPE_MOVE, MOVE_SCRATCH, opponent);
         if (dynamax)
-            HP_BAR(player, captureHP: &capturedHP);
+            HP_BAR(player, captureHP: &results[i].capturedHP);
         else
-            HP_BAR(player, captureDamage: &capturedDamage);
+            HP_BAR(player, captureDamage: &results[i].capturedDamage);
         if (dynamax)
             ANIMATION(ANIM_TYPE_GENERAL, B_ANIM_FORM_CHANGE, player);
     } THEN {
         finalHP = player->hp;
         if (dynamax)
-            EXPECT_MUL_EQ(finalHP, GetDynamaxLevelHPMultiplier(dynamaxLevel, FALSE), capturedHP);
+            EXPECT_MUL_EQ(finalHP, GetDynamaxLevelHPMultiplier(dynamaxLevel, FALSE), results[i].capturedHP);
         EXPECT_LE(finalHP, 200);
-        EXPECT_GE(finalHP, 200 - capturedDamage);
+        EXPECT_GE(finalHP, 200 - results[0].capturedDamage);
     }
 }
 

@@ -244,7 +244,7 @@ SINGLE_BATTLE_TEST("Beat Up's damage is typeless (up to Gen4)", s16 damage)
 
 SINGLE_BATTLE_TEST("Beat Up's damage doesn't consider STAB")
 {
-    s16 damage;
+    static s16 damage;
     GIVEN {
         WITH_CONFIG(B_BEAT_UP, GEN_3);
         damage = 0;
@@ -290,7 +290,7 @@ SINGLE_BATTLE_TEST("Beat Up's base power is the same for each strike")
 
 SINGLE_BATTLE_TEST("Beat Up's damage is determined by each striking Pokémon's base attack and level and the target's defense")
 {
-    s16 shuckleHit, deoxysHit;
+    static s16 shuckleHit, deoxysHit;
     GIVEN {
         WITH_CONFIG(B_BEAT_UP, GEN_3);
         shuckleHit = 0;
