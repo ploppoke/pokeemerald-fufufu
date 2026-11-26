@@ -10,12 +10,23 @@
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/map_scripts.h"
-
-#include <setjmp.h>
 #include "constants/script_commands.h"
 #include "field_message_box.h"
 
 #include "dexnav.h"
+
+// Clang's built-in nonlocal jumps emit instructions unavailable on ARMv4T.
+// GCC's built-ins avoid pulling in newlib's ARM unwind runtime.
+#ifdef __clang__
+#include <setjmp.h>
+typedef jmp_buf ScriptJumpBuffer;
+#define SCRIPT_SETJMP setjmp
+#define SCRIPT_LONGJMP longjmp
+#else
+typedef intptr_t ScriptJumpBuffer[5];
+#define SCRIPT_SETJMP __builtin_setjmp
+#define SCRIPT_LONGJMP __builtin_longjmp
+#endif
 
 #define RAM_SCRIPT_MAGIC 51
 
@@ -605,7 +616,7 @@ bool8 LoadTrainerObjectScript(void)
 
 struct ScriptEffectContext {
     u32 breakOn;
-    jmp_buf breakTo;
+    ScriptJumpBuffer breakTo;
     const u8 *nextCmd;
 };
 
@@ -617,12 +628,9 @@ static bool32 Script_IsEffectInstrumentedCommand(ScrCmdFunc func)
     return (((uintptr_t)func) & 0xE000000) == 0xA000000;
 }
 
-/* clang lowers '__builtin_setjmp'/'__builtin_longjmp' to Thumb-2-only
- * instructions (e.g. 'ldr r11, [r0]'), which ARMv4T cannot encode, so use the
- * libc setjmp/longjmp pair provided by newlib/picolibc instead. */
 static bool32 RunScriptImmediatelyUntilEffect_InternalLoop(struct ScriptContext *ctx)
 {
-    if (setjmp(gScriptEffectContext->breakTo) == 0)
+    if (SCRIPT_SETJMP(gScriptEffectContext->breakTo) == 0)
     {
         while (TRUE)
         {
@@ -661,7 +669,7 @@ static bool32 RunScriptImmediatelyUntilEffect_InternalLoop(struct ScriptContext 
 
 void Script_GotoBreak_Internal(void)
 {
-    longjmp(gScriptEffectContext->breakTo, 1);
+    SCRIPT_LONGJMP(gScriptEffectContext->breakTo, 1);
 }
 
 bool32 RunScriptImmediatelyUntilEffect_Internal(u32 effects, const u8 *ptr, struct ScriptContext *ctx)
@@ -698,7 +706,7 @@ bool32 Script_HasNoEffect(const u8 *ptr)
 void Script_RequestEffects_Internal(u32 effects)
 {
     if (gScriptEffectContext->breakOn & effects)
-        longjmp(gScriptEffectContext->breakTo, 1);
+        Script_GotoBreak_Internal();
 }
 
 void Script_RequestWriteVar_Internal(u32 varId)
