@@ -1,12 +1,12 @@
 # Building with O-MVLL
 
-O-MVLL is an LLVM IR pass plugin. This fork can use the GBA port to make selected C translation units harder to read in a disassembler. It does **not** perform control-flow graph (CFG) flattening or protect the whole ROM. Unselected C files, hand-written assembly, and data such as maps, graphics, scripts, and in-game text do not go through the plugin.
+O-MVLL is an LLVM IR pass plugin. This fork uses the GBA port to make selected C translation units harder to read in a disassembler. The supplied policy does not flatten control flow or protect the whole ROM. Unselected C files, hand-written assembly, and separately built assets never go through the plugin.
 
 Scope matters when reading the results: only code and eligible literals in the files passed in `OBFUSCATE_SRCS` are transformed. Everything else is linked as before, so the ROM as a whole is not encrypted or hidden. The local string decoder and its keys are build artifacts, not secrets; recovering them does not require breaking the rest of the image.
 
 The supplied `gba_omvll.py` policy excludes `AgbMain` and `IntrMain` and enables:
 
-- `StringEncOptLocal()` — encodes eligible string literals in the selected translation units and decodes them at their use sites. Other translation units keep their own copies. Global mode is off because the ROM's startup code (`src/crt0.s`) does not run `.init_array` constructors.
+- `StringEncOptLocal()` — encodes eligible C strings and marked charmap byte arrays, then decodes them at their use sites. The policy does not request global decoding: startup (`src/crt0.s`) does not run `.init_array` constructors.
 - `OpaqueConstantsBool(True)` — replaces eligible constants with expressions that reconstruct their values at runtime.
 - `ArithmeticOpt(2)` — rewrites eligible operations into equivalent mixed Boolean-arithmetic expressions, with two rounds configured.
 - `BasicBlockSplitWithProbability(20)` — selects basic-block splits with a 20% probability.
@@ -34,11 +34,12 @@ export LTO=0
 Build the plain Clang ROM first and save the outputs before the second build overwrites them:
 
 ```sh
-make USE_CLANG=1 rom -j8
+make USE_CLANG=1 LTO=0 RELEASE=0 rom -j8
 mkdir -p build/obfuscation-smoke/plain
 cp pokeemerald.gba pokeemerald.elf pokeemerald.map build/obfuscation-smoke/plain/
 
-make USE_CLANG=1 OBFUSCATE=1 OBFUSCATE_SRCS='src/random.c src/util.c' rom -j8
+make USE_CLANG=1 LTO=0 RELEASE=0 OBFUSCATE=1 \
+  OBFUSCATE_SRCS='src/random.c src/util.c src/battle_message.c src/map_name_popup.c' rom -j8
 ```
 
 By default, `pokeemerald.gba`, `pokeemerald.elf`, and `pokeemerald.map` are at the repo root, and objects are under `build/emerald/`. To keep independent build trees, use different `BUILD_NAME` values: for example, `BUILD_NAME=omvllcheck` uses `build/omvllcheck/` and produces `pokeomvllcheck.gba`, `.elf`, and `.map`.
@@ -58,17 +59,18 @@ The commands below assume the default build name, with the plain artifacts saved
 ```sh
 plain=build/obfuscation-smoke/plain
 
-grep -E '^LOAD src/(random|util)\.o$' "$plain/pokeemerald.map"
+grep -E '^LOAD src/(random|util|battle_message|map_name_popup)\.o$' "$plain/pokeemerald.map"
 grep -E '^LOAD .*\.omvll\.o$' pokeemerald.map
-grep -E '^LOAD src/(random|util)\.o$' pokeemerald.map
+grep -E '^LOAD src/(random|util|battle_message|map_name_popup)\.o$' pokeemerald.map
+grep -H '^LOAD src/assertf.o$' "$plain/pokeemerald.map" pokeemerald.map
 
 arm-none-eabi-nm -u "$plain/pokeemerald.elf"
 arm-none-eabi-nm -u pokeemerald.elf
 ```
 
-The plain map should load `src/random.o` and `src/util.o`. The obfuscated map should show exactly `src/random.omvll.o` and `src/util.omvll.o` as its `.omvll.o` inputs, and the third `grep` should find neither plain object. Both `nm -u` commands should succeed without printing anything.
+The plain map should load all four `.o` files. The obfuscated map should load those four `.omvll.o` files instead. Both maps should load the plain `src/assertf.o`, and both `nm -u` commands should print nothing.
 
-A known ASCII diagnostic from `src/util.c` is a useful check that the selected object changed, but it says nothing about game text. In a release build (`RELEASE=1`), `NDEBUG` selects an empty assert message handler, so the format string is not emitted; and much in-game text is not an ASCII C literal at all.
+`assertf` is a macro. `BlendPalette` in `src/util.c` expands it into an `AssertfCrashScreen` call with its own `const char *fmt` literal. That literal and the call site are in `util.c`; the assertion handler in `src/assertf.c` need not be rebuilt through O-MVLL. The plain IR passes the format global to the handler. The obfuscated IR passes a RAM buffer after the local decoder runs; the object still calls `AssertfCrashScreen`. `RELEASE=1` compiles out this nonfatal assertion's diagnostic, so compare non-release builds.
 
 ```sh
 arm-none-eabi-strings "$plain/pokeemerald.gba" | grep -F 'BlendPalette out of bounds:'
@@ -78,11 +80,13 @@ arm-none-eabi-strings pokeemerald.gba | grep -F 'BlendPalette out of bounds:'
 The first command should find the diagnostic and the second should not, provided both images are non-release builds of the same source. Treat this as a per-translation-unit check only.
 
 ```sh
-arm-none-eabi-objdump -dr build/emerald/src/util.omvll.o
-arm-none-eabi-objdump -dr build/emerald/src/random.omvll.o
+arm-none-eabi-objdump -dr --disassemble=BlendPalette build/emerald/src/util.omvll.o
+arm-none-eabi-objdump -dr --disassemble=GetPopUpMapName build/emerald/src/map_name_popup.omvll.o
 ```
 
-In the disassembly, look for `.L__omvll_decode` helpers and compare transformed constant/arithmetic sequences with the same functions in the plain `.o` files. Also check a diagnostic from an unselected file in both images; it should remain. These checks show that the passes changed the selected code and left the rest alone; they do not show that it still behaves correctly.
+The first caller invokes `.L__omvll_decode` helpers before `AssertfCrashScreen`; the Celadon branch in the second invokes a local decoder before `StringCopy`. These are use-site rewrites, not changes to either consumer.
+
+In a headless mGBA probe, an out-of-bounds `BlendPalette` call in both builds reached `AssertfCrashScreen` with the same NUL-terminated format. The plain build passed a ROM pointer; the obfuscated build passed a RAM pointer.
 
 Boot **both** ROMs. If you have the standalone headless libmGBA boot harness described in the [bring-up notes](https://github.com/ploppoke/gba-omvll/blob/main/docs/bringup.md#patched-clang-and-boot-validation), point `MGBA_HARNESS` at your local copy. It is not the Hydra runner and is not bundled in this checkout.
 
@@ -94,6 +98,8 @@ out=build/obfuscation-smoke
 ```
 
 Inspect the screenshots for the Pokémon logo or title screen, and check the logs for fatal errors or illegal instructions. Frame 3600 is only a starting point: a blank or transitional frame does not by itself mean the ROM hung. Capture nearby frames, or, if your harness accepts frames beyond 3600, append `3780 4200` to the commands above. If your harness stops at 3600 and you cannot see the sequence, boot both images interactively in mGBA. A boot smoke test is not gameplay or save validation: exercise the affected code paths in the obfuscated ROM before shipping it.
+
+Both demonstrated ROMs reached the title screen at frame 4200. Both are padded to 33,554,432 bytes; the linker's used ROM grew from 26,910,664 to 26,928,676 bytes. Neither linked ELF had undefined symbols or an `.init_array` section.
 
 ## Inspect text and differences
 
@@ -120,15 +126,35 @@ gba-text decode "$plain/pokeemerald.elf" 0x086CC6C3 --length 67 --target-tree .
 
 The ASCII count is what `strings` can find. The Pokémon-mode count covers every span the charmap decoder can read, including compressed data and graphics that happen to decode; treat rows as leads unless a symbol or a known location corroborates them. `gba-text decode` reads one exact location.
 
-Text in unselected translation units remains in the obfuscated image, and looking it up needs no deobfuscation:
+### In-game charmap text
+
+The original pass admitted constant byte arrays ending in `00`. `COMPOUND_STRING` instead produces a `static const u8[]` in a `.rodata.compound_string.*` section with a final `FF`; `00` inside it can be a space. A plain build and an old-plugin build of `map_name_popup.c` both passed the same unmodified array to `StringCopy` in `GetPopUpMapName`. A separate IR check found the same old behavior for `const u8 *` and `const char *` arguments: a cast does not change the array or its terminator.
+
+The GBA policy now marks those sections for local encoding. The pass requires a TU-local constant with one direct call-argument use and decodes all bytes, including `FF`, into a RAM buffer. Named arrays without the marker, externally linked strings, and shared arrays in pointer tables are not covered by this extension.
+
+The plain game has one copy of `CELADON DEPT.` at ROM address `0x083BEE6C`. [gba-tools](https://github.com/ploppoke/gba-tools) identifies `sCompoundString_2f4377bb2d5d1b30` in the plain ELF and finds no match in the obfuscated ELF:
 
 ```sh
-gba-strings pokeemerald.gba --target-tree . --profile clang \
-  --mode pokemon --match 'The save file is corrupted' --limit 1
-# 0x006CDBDB 0x086CDBDB [pokemon] The save file is corrupted. The\nprevious save file will be loaded.
+gba-strings "$plain/pokeemerald.elf" --target-tree . --profile clang \
+  --mode pokemon --match 'CELADON DEPT.'
+gba-strings pokeemerald.elf --target-tree . --profile clang \
+  --mode pokemon --match 'CELADON DEPT.'
+
+python3 - "$plain/pokeemerald.gba" pokeemerald.gba <<'PY'
+from pathlib import Path
+import sys
+
+text = bytes.fromhex("BD BF C6 BB BE C9 C8 00 BE BF CA CE AD FF")
+for path, expected in zip(sys.argv[1:], (1, 0)):
+    count = Path(path).read_bytes().count(text)
+    print(path, count)
+    assert count == expected
+PY
 ```
 
-That is the expected result for the current policy, which transforms only `src/random.c` and `src/util.c`. To see what did change, compare ASCII strings between the ELFs:
+A headless mGBA probe called the linked `GetPopUpMapName` twice with a synthetic Celadon department-store `MapHeader`. Both builds returned the same 14 bytes, including the space and final `FF`, on both calls. This exercised the decoder and its already-decoded path; it was not a visit to the map in live gameplay.
+
+In the same build, one `WALLY` call-site copy from `battle_message.c` was encoded, but seven copies of its charmap bytes remained. The unselected `The save file is corrupted` message was still readable with `gba-strings --mode pokemon`, even though ordinary `strings` cannot read it. To compare ASCII strings between the ELFs:
 
 ```sh
 gba-diff "$plain/pokeemerald.elf" pokeemerald.elf --target-tree . \
@@ -142,7 +168,7 @@ For changes that belong in source, [PKA](https://github.com/ploppoke/PatchouliKn
 
 ## Choosing files and measuring cost
 
-Start with one or two self-contained, non-critical C files and expand only after testing them. The `random.c`/`util.c` pair is an integration example, not a recommendation to obfuscate every hot path. Avoid starting with startup, interrupt, flash/save, timing-sensitive, or inline-assembly-heavy code.
+Start with one or two self-contained, non-critical C files and expand only after testing them. The four files above are a demonstration, not a recommendation to obfuscate every hot path. Avoid starting with startup, interrupt, flash/save, timing-sensitive, or inline-assembly-heavy code.
 
 Code size, stack use, and runtime overhead depend on what each pass finds in the selected files. Compare GNU `ld`'s **used** ROM, EWRAM, and IWRAM figures rather than the padded `.gba` sizes, and measure hot paths on hardware before enabling more files.
 
