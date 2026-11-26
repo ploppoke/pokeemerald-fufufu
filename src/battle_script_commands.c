@@ -1190,7 +1190,8 @@ static void Cmd_waitanimation(void)
     if (TryBattleFormChange(gBattlerAttacker, FORM_CHANGE_BATTLE_HP_PERCENT_DURING_MOVE, GetBattlerAbility(gBattlerAttacker)))
     {
         // Only execute B_ANIM_FORM_CHANGE_INSTANT for those who have changed forms
-        PlayAnimation(gBattlerAttacker, B_ANIM_FORM_CHANGE_INSTANT, NULL, cmd->nextInstr);
+        const u16 animationArg = 0;
+        PlayAnimation(gBattlerAttacker, B_ANIM_FORM_CHANGE_INSTANT, &animationArg, cmd->nextInstr);
     }
     else
     {

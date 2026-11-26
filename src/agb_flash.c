@@ -19,6 +19,19 @@ COMMON_DATA const u16 *gFlashMaxTime = NULL;
 
 void SetReadFlash1(u16 *dest);
 
+// Defined in flash_helpers.s. These functions are copied into RAM before use,
+// so their sizes come from the _End labels instead of from neighbouring
+// functions (function order is up to the compiler).
+u8 ReadFlash1(u8 *addr);
+void ReadFlash_Core(vu8 *src, u8 *dest, u32 size);
+u32 VerifyFlashSector_Core(u8 *src, u8 *tgt, u32 size);
+extern const u8 ReadFlash1_Start[];
+extern const u8 ReadFlash1_End[];
+extern const u8 ReadFlash_Core_Start[];
+extern const u8 ReadFlash_Core_End[];
+extern const u8 VerifyFlashSector_Core_Start[];
+extern const u8 VerifyFlashSector_Core_End[];
+
 void SwitchFlashBank(u8 bankNum)
 {
     FLASH_WRITE(0x5555, 0xAA);
@@ -103,11 +116,6 @@ void StopFlashTimer(void)
     REG_IME = sSavedIme;
 }
 
-u8 ReadFlash1(u8 *addr)
-{
-    return *addr;
-}
-
 void SetReadFlash1(u16 *dest)
 {
     u16 *src;
@@ -118,21 +126,12 @@ void SetReadFlash1(u16 *dest)
     src = (u16 *)ReadFlash1;
     src = (u16 *)((s32)src ^ 1);
 
-    i = ((s32)SetReadFlash1 - (s32)ReadFlash1) >> 1;
+    i = ((u32)ReadFlash1_End - (u32)ReadFlash1_Start) >> 1;
 
     while (i != 0)
     {
         *dest++ = *src++;
         i--;
-    }
-}
-
-// Using volatile here to make sure the flash memory will ONLY be read as bytes, to prevent any compiler optimizations.
-void ReadFlash_Core(vu8 *src, u8 *dest, u32 size)
-{
-    while (size-- != 0)
-    {
-        *dest++ = *src++;
     }
 }
 
@@ -157,7 +156,7 @@ void ReadFlash(u16 sectorNum, u32 offset, u8 *dest, u32 size)
     funcSrc = (vu16 *)((s32)funcSrc ^ 1);
     funcDest = readFlash_Core_Buffer;
 
-    i = ((s32)ReadFlash - (s32)ReadFlash_Core) >> 1;
+    i = ((u32)ReadFlash_Core_End - (u32)ReadFlash_Core_Start) >> 1;
 
     while (i != 0)
     {
@@ -170,17 +169,6 @@ void ReadFlash(u16 sectorNum, u32 offset, u8 *dest, u32 size)
     src = FLASH_BASE + (sectorNum << gFlash->sector.shift) + offset;
 
     readFlash_Core(src, dest, size);
-}
-
-u32 VerifyFlashSector_Core(u8 *src, u8 *tgt, u32 size)
-{
-    while (size-- != 0)
-    {
-        if (*tgt++ != *src++)
-            return (u32)(tgt - 1);
-    }
-
-    return 0;
 }
 
 u32 VerifyFlashSector(u16 sectorNum, u8 *src)
@@ -205,7 +193,7 @@ u32 VerifyFlashSector(u16 sectorNum, u8 *src)
     funcSrc = (vu16 *)((s32)funcSrc ^ 1);
     funcDest = verifyFlashSector_Core_Buffer;
 
-    i = ((s32)VerifyFlashSector - (s32)VerifyFlashSector_Core) >> 1;
+    i = ((u32)VerifyFlashSector_Core_End - (u32)VerifyFlashSector_Core_Start) >> 1;
 
     while (i != 0)
     {
@@ -242,7 +230,7 @@ u32 VerifyFlashSectorNBytes(u16 sectorNum, u8 *src, u32 n)
     funcSrc = (vu16 *)((s32)funcSrc ^ 1);
     funcDest = verifyFlashSector_Core_Buffer;
 
-    i = ((s32)VerifyFlashSector - (s32)VerifyFlashSector_Core) >> 1;
+    i = ((u32)VerifyFlashSector_Core_End - (u32)VerifyFlashSector_Core_Start) >> 1;
 
     while (i != 0)
     {
