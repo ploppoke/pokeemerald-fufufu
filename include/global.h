@@ -31,7 +31,13 @@
 #define BLOCK_CROSS_JUMP asm("");
 
 // to help in decompiling
+// clang's integrated assembler rejects ".syntax divided" in Thumb mode; its own
+// output is unified, so the syntax never has to be restored for clang.
+#ifdef __clang__
+#define asm_unified(x) asm(".syntax unified\n" x)
+#else
 #define asm_unified(x) asm(".syntax unified\n" x "\n.syntax divided")
+#endif
 #define NAKED __attribute__((naked))
 
 #if MODERN

@@ -10,6 +10,8 @@
 #include "constants/event_objects.h"
 #include "constants/flags.h"
 #include "constants/map_scripts.h"
+
+#include <setjmp.h>
 #include "constants/script_commands.h"
 #include "field_message_box.h"
 
@@ -603,7 +605,7 @@ bool8 LoadTrainerObjectScript(void)
 
 struct ScriptEffectContext {
     u32 breakOn;
-    intptr_t breakTo[5];
+    jmp_buf breakTo;
     const u8 *nextCmd;
 };
 
@@ -615,12 +617,12 @@ static bool32 Script_IsEffectInstrumentedCommand(ScrCmdFunc func)
     return (((uintptr_t)func) & 0xE000000) == 0xA000000;
 }
 
-/* 'setjmp' and 'longjmp' cause link errors, so we use
- * '__builtin_setjmp' and '__builtin_longjmp' instead.
- * See https://gcc.gnu.org/onlinedocs/gcc/Nonlocal-Gotos.html */
+/* clang lowers '__builtin_setjmp'/'__builtin_longjmp' to Thumb-2-only
+ * instructions (e.g. 'ldr r11, [r0]'), which ARMv4T cannot encode, so use the
+ * libc setjmp/longjmp pair provided by newlib/picolibc instead. */
 static bool32 RunScriptImmediatelyUntilEffect_InternalLoop(struct ScriptContext *ctx)
 {
-    if (__builtin_setjmp(gScriptEffectContext->breakTo) == 0)
+    if (setjmp(gScriptEffectContext->breakTo) == 0)
     {
         while (TRUE)
         {
@@ -659,7 +661,7 @@ static bool32 RunScriptImmediatelyUntilEffect_InternalLoop(struct ScriptContext 
 
 void Script_GotoBreak_Internal(void)
 {
-    __builtin_longjmp(gScriptEffectContext->breakTo, 1);
+    longjmp(gScriptEffectContext->breakTo, 1);
 }
 
 bool32 RunScriptImmediatelyUntilEffect_Internal(u32 effects, const u8 *ptr, struct ScriptContext *ctx)
@@ -696,7 +698,7 @@ bool32 Script_HasNoEffect(const u8 *ptr)
 void Script_RequestEffects_Internal(u32 effects)
 {
     if (gScriptEffectContext->breakOn & effects)
-        __builtin_longjmp(gScriptEffectContext->breakTo, 1);
+        longjmp(gScriptEffectContext->breakTo, 1);
 }
 
 void Script_RequestWriteVar_Internal(u32 varId)
