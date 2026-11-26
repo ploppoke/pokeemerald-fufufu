@@ -8,6 +8,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     steps:
@@ -19,29 +20,21 @@ jobs:
           tag="v0.5.1"
           url="https://github.com/rust-lang/mdbook/releases/download/${tag}/mdbook-${tag}-x86_64-unknown-linux-gnu.tar.gz"
           mkdir mdbook
-          curl -sSL $url | tar -xz --directory=./mdbook
-          echo `pwd`/mdbook >> $GITHUB_PATH
+          curl -fsSL "$url" | tar -xz --directory=./mdbook
+          echo "$PWD/mdbook" >> "$GITHUB_PATH"
       - name: Build Book
         run: |
           cd docs
           mdbook build
-      - name: Check if Pages is enabled
-        uses: octokit/request-action@v2.x
-        id: check_pages
-        continue-on-error: true
-        with:
-          route: GET /repos/{repo}/pages
-          repo: ${{ github.repository }}
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Setup Pages
         uses: actions/configure-pages@v4
-        if: steps.check_pages.outcome == 'success'
+        if: github.event.repository.has_pages
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
+        if: github.event.repository.has_pages
         with:
           path: 'docs/book'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-        if: steps.check_pages.outcome == 'success'
+        if: github.event.repository.has_pages
